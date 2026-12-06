@@ -7,7 +7,7 @@ import type { CurrencyCode } from './money.ts'
 import type { DayKey } from './time.ts'
 
 export type VoiceSegment =
-  | { kind: 'purchase'; item: string; amount: { amountMinor: number; currency: CurrencyCode } | null; date: DayKey; flags: ('amount' | 'item')[] }
+  | { kind: 'purchase'; item: string; amount: { amountMinor: number; currency: CurrencyCode } | null; date: DayKey | null; flags: ('amount' | 'item' | 'date')[] }
   | { kind: 'task'; text: string; date: DayKey | null }
   | { kind: 'diary'; text: string }
 
@@ -18,6 +18,8 @@ const TASK_VERB = /\b(?:remind me|need to|have to)\b/i
 const PURCHASE_VERB = /\b(?:bought|spent|paid|got)\b/i
 // Number, with optional currency marker or code beside it, so the item text stays clean.
 const AMOUNT_TEXT = /(?:N\$|[€£$]|\b(?:NAD|ZAR|USD|EUR|GBP)\b|\bR(?=\s?\d))?\s?\d+(?:[  ,]\d{3})*(?:[.,]\d{1,2})?(?:\s?(?:NAD|ZAR|USD|EUR|GBP)\b)?/gi
+// Text that tries to name a date: a slash date, or a day number followed by a month name.
+const EXPLICIT_DATE = /(?<![\d/])\d{1,2}\/\d{1,2}\/\d{2,4}|(?<!\d)\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i
 const DATE_WORDS = /\b(?:yesterday|today)\b/gi
 
 function itemFrom(afterVerb: string): string {
@@ -44,10 +46,15 @@ export function parseVoiceNote(transcript: string, today: DayKey, fallbackCurren
     if (verb) {
       const amount = parseCaptureAmount(text, fallbackCurrency)
       const item = itemFrom(text.slice(verb.index + verb[0].length))
-      const flags: ('amount' | 'item')[] = []
+      const flags: ('amount' | 'item' | 'date')[] = []
       if (!amount) flags.push('amount')
       if (!item) flags.push('item')
-      out.push({ kind: 'purchase', item, amount, date: parseCaptureDate(text, today) ?? today, flags })
+      let date = parseCaptureDate(text, today)
+      if (!date) {
+        if (EXPLICIT_DATE.test(text)) flags.push('date')
+        else date = today
+      }
+      out.push({ kind: 'purchase', item, amount, date, flags })
       continue
     }
     out.push({ kind: 'diary', text })
