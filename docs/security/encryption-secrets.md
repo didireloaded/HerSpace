@@ -26,5 +26,5 @@ If the key is missing but the database exists, the app shows a clear error (`Loc
 - The app bundle holds no secrets. Only `EXPO_PUBLIC_` values (Supabase URL and anon key) may ever go in, and the anon key works only through RLS.
 - Service-role keys, provider keys and webhook secrets live in Edge Function secrets or Supabase Vault.
 - Rotation: on any suspected leak, rotate first, then investigate. Schedules are set with the production environment.
-- Gitleaks in CI is planned with the GitHub repository (not created yet).
+- Gitleaks in CI is planned. The GitHub repository is public, so a leaked secret is exposed at once: rotate first.
 - No custom cryptography. End-to-end encryption is not claimed for any feature.

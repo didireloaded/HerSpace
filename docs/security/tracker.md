@@ -28,7 +28,7 @@ Updated 2026-12-06. Verification is PASS, FAIL or NOT RUN, with where it ran.
 |---|---|
 | Sign-up, email verification, password reset, MFA, session and device management, reauthentication, login rate limits | Supabase project |
 | pgTAP on a real stack, Security Advisor, signed URL expiry | Supabase project |
-| Dependabot, CodeQL, Semgrep, Gitleaks in CI | GitHub repository |
+| Dependabot, CodeQL, Semgrep, Gitleaks in CI | CI workflow not written yet (repository exists, public) |
 | MobSF scan, device tests of encryption and app lock | Xcode or an EAS development build |
 | Export and deletion workers | Supabase project |
 | Sharing invitation screens | Design and the sharing flag review |
