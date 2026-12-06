@@ -25,7 +25,7 @@ test('missing merchant is null and flagged', () => {
   assert.deepEqual(draft.flags, ['merchant'])
 })
 test('the last total line wins and a subtotal is not a total', () => {
-  const draft = parseReceiptText(['SHOP', 'SUBTOTAL 10.00', 'TOTAL 12.00', 'AMOUNT DUE 15.00'], '2026-12-06', 'NAD')
+  const draft = parseReceiptText(['SHOP', 'TOTAL 12.00', 'AMOUNT DUE 15.00', 'SUBTOTAL 10.00'], '2026-12-06', 'NAD')
   assert.deepEqual(draft.total, { amountMinor: 1500, currency: 'NAD' })
 })
 test('empty input flags every field', () => {
