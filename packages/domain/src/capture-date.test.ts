@@ -55,3 +55,9 @@ test('29 Feb without a year is null when the reference year is not a leap year',
 test('two-digit years are not accepted', () => {
   assert.equal(parseCaptureDate('25/12/25', '2026-12-06'), null)
 })
+test('an unparsed printed date never falls back to a relative word', () => {
+  assert.equal(parseCaptureDate('25/12/25 today', '2026-12-06'), null)
+  assert.equal(parseCaptureDate('25/12/25', '2026-12-06'), null)
+  assert.equal(parseCaptureDate('31/02/2026 today', '2026-12-06'), null)
+  assert.equal(parseCaptureDate('Shop today', '2026-12-06'), '2026-12-06')
+})

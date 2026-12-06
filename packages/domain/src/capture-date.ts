@@ -16,6 +16,7 @@ const MONTHS: Record<string, number> = {
 }
 
 const SLASH_DATE = /(?<![\d/])(\d{1,2})\/(\d{1,2})\/(\d{4})(?![\d/])/
+const SLASH_LIKE = /(?<![\d/])\d{1,2}\/\d{1,2}\/\d{2,4}/
 const NAMED_DATE = /(?<!\d)(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,9})\.?(?:,?\s+(\d{4,}))?/gi
 
 function daysInMonth(year: number, month: number): number {
@@ -61,6 +62,8 @@ export function parseCaptureDate(text: string, today: DayKey): DayKey | null {
     if (yearText !== undefined && !/^(?:19|20)\d\d$/.test(yearText)) return null
     return toDayKey(yearText ? Number(yearText) : referenceYear, month, Number(match[1]))
   }
+
+  if (SLASH_LIKE.test(text)) return null
 
   const lower = text.toLowerCase()
   if (/\byesterday\b/.test(lower)) return shiftDays(today, -1)
