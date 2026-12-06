@@ -32,13 +32,16 @@ function toDayKey(year: number, month: number, day: number): DayKey | null {
   return `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}` as DayKey
 }
 
-function splitDayKey(key: DayKey): [number, number, number] {
+function splitDayKey(key: DayKey): [number, number, number] | null {
   const [year, month, day] = key.split('-').map(Number)
+  if (year === undefined || month === undefined || day === undefined) return null
   return [year, month, day]
 }
 
 function shiftDays(key: DayKey, delta: number): DayKey | null {
-  const [year, month, day] = splitDayKey(key)
+  const parts = splitDayKey(key)
+  if (!parts) return null
+  const [year, month, day] = parts
   const shifted = new Date(Date.UTC(year, month - 1, day + delta))
   return toDayKey(shifted.getUTCFullYear(), shifted.getUTCMonth() + 1, shifted.getUTCDate())
 }
@@ -54,9 +57,13 @@ export function parseCaptureDate(text: string, today: DayKey): DayKey | null {
   const slash = SLASH_DATE.exec(text)
   if (slash) return toDayKey(Number(slash[3]), Number(slash[2]), Number(slash[1]))
 
-  const [referenceYear] = splitDayKey(today)
+  const reference = splitDayKey(today)
+  if (!reference) return null
+  const [referenceYear] = reference
   for (const match of text.matchAll(NAMED_DATE)) {
-    const month = MONTHS[match[2].toLowerCase()]
+    const monthName = match[2]
+    if (monthName === undefined) continue
+    const month = MONTHS[monthName.toLowerCase()]
     if (!month) continue
     const yearText = match[3]
     if (yearText !== undefined && !/^(?:19|20)\d\d$/.test(yearText)) return null
