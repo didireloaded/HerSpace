@@ -7,10 +7,10 @@ import { Action } from '@/ui'
 
 const tabs: { name: string; title: string; icon: IconName }[] = [
   { name: 'today', title: 'Today', icon: 'home' },
-  { name: 'life', title: 'My Life', icon: 'heart' },
+  { name: 'planner', title: 'Plan', icon: 'calendar' },
+  { name: 'journal', title: 'Journal', icon: 'journal' },
   { name: 'style', title: 'Style', icon: 'shirt' },
-  { name: 'connect', title: 'Connect', icon: 'people' },
-  { name: 'explore', title: 'Explore', icon: 'compass' },
+  { name: 'more', title: 'More', icon: 'more' },
 ]
 
 export default function TabsLayout() {

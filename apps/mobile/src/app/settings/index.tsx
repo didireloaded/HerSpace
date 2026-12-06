@@ -12,8 +12,7 @@ export default function Settings() {
       <ListGroup boxed>
         <Row icon="user" title="Your profile" subtitle="Name, time zone and season" onPress={() => router.push('/settings/profile')} />
         <Row icon="settings" title="Manage spaces" subtitle="What appears in Her Space" onPress={() => router.push('/spaces')} />
-        <Row icon="sliders" title="Customise Today" subtitle="Order and hide sections" onPress={() => router.push('/today/customise')} />
-        <Row icon="palette" title="Appearance" subtitle="Light, dark or match your phone" onPress={() => router.push('/settings/appearance')} />
+        <Row icon="sliders" title="Customise Today" subtitle="Order and hide sections" onPress={() => router.push('/today/customise', { withAnchor: true })} />
         <Row icon="bell" title="Notifications" subtitle="Reminders and quiet hours" onPress={() => router.push('/settings/notifications')} />
       </ListGroup>
       <SectionHead title="Privacy and security" />

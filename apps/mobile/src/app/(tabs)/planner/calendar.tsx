@@ -19,7 +19,7 @@ export default function Calendar() {
         onPlan={(plan) => router.push({ pathname: '/plan', params: { id: plan.id } })}
         onAdd={() => router.push({ pathname: '/plan', params: { day } })}
       />
-      <TextAction onPress={() => router.push({ pathname: '/today/day', params: { day } })}>
+      <TextAction onPress={() => router.push({ pathname: '/planner/day', params: { day } })}>
         Open day agenda with tasks and outfits
       </TextAction>
     </Screen>

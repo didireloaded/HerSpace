@@ -20,19 +20,21 @@ import {
   type Task,
 } from './model'
 import { radius, space, toneColors, type, usePalette } from './theme'
-import { Action, Checkbox, Empty, IconTile, SectionHead } from './ui'
+import { Action, Checkbox, Empty, EmptyLine, IconTile, SectionHead } from './ui'
 
 export function Agenda({
   plans,
   onPlan,
   emptyText = 'New events and routines will show up here.',
+  compact,
 }: {
   plans: Plan[]
   onPlan: (plan: Plan) => void
   emptyText?: string
+  compact?: boolean
 }) {
   const p = usePalette()
-  if (!plans.length) return <Empty icon="calendar" title="Nothing planned" text={emptyText} />
+  if (!plans.length) return compact ? <EmptyLine>{emptyText}</EmptyLine> : <Empty icon="calendar" title="Nothing planned" text={emptyText} />
   return (
     <View>
       {plans.map((plan, index) => {
@@ -88,6 +90,7 @@ export function TaskList({
   onEdit,
   emptyTitle = 'No tasks yet',
   emptyText = 'Add a task when you have something to do.',
+  compact,
 }: {
   tasks: Task[]
   day: string
@@ -95,9 +98,10 @@ export function TaskList({
   onEdit: (task: Task) => void
   emptyTitle?: string
   emptyText?: string
+  compact?: boolean
 }) {
   const p = usePalette()
-  if (!tasks.length) return <Empty icon="tasks" title={emptyTitle} text={emptyText} />
+  if (!tasks.length) return compact ? <EmptyLine>{emptyTitle}</EmptyLine> : <Empty icon="tasks" title={emptyTitle} text={emptyText} />
   return (
     <View style={[styles.taskList, { backgroundColor: p.surface, borderColor: p.line }]}>
       {tasks.map((task, index) => {

@@ -1,51 +1,50 @@
 import { router } from 'expo-router'
+import { useState } from 'react'
 import { useStore } from '@/store'
-import { Body, ListGroup, Row, Screen, SectionHead } from '@/ui'
+import { Action, Empty, Screen, Segmented } from '@/ui'
+import { BeautyBody } from './beauty'
+import { HairJourneyBody } from './hair'
+import { OutfitsBody } from './outfits'
+import { WardrobeBody } from './wardrobe'
 
-// B01 Style. Spaces you turned off are left out; the tab itself never moves.
+type Part = 'wardrobe' | 'outfits' | 'beauty' | 'hair'
+
+// B01 Style. Opens straight on your clothes; the segments switch in place instead of opening menus.
 export default function Style() {
   const { profile } = useStore()
   const { wardrobe, routines, hair } = profile.spaces
+  const options = [
+    ...(wardrobe
+      ? [
+          { value: 'wardrobe' as const, label: 'Wardrobe' },
+          { value: 'outfits' as const, label: 'Outfits' },
+        ]
+      : []),
+    ...(routines ? [{ value: 'beauty' as const, label: 'Beauty' }] : []),
+    ...(hair ? [{ value: 'hair' as const, label: 'Hair' }] : []),
+  ]
+  const [chosen, setChosen] = useState<Part>('wardrobe')
+  const part = options.some((o) => o.value === chosen) ? chosen : options[0]?.value
+
+  if (!part) {
+    return (
+      <Screen>
+        <Empty icon="settings" title="Style spaces are turned off" text="Your items are still saved. Turn wardrobe, beauty or hair back on to see them here.">
+          <Action secondary onPress={() => router.push('/spaces')}>
+            Manage spaces
+          </Action>
+        </Empty>
+      </Screen>
+    )
+  }
+
   return (
     <Screen>
-      <Body muted>Make the most of what you already own.</Body>
-      {wardrobe ? (
-        <>
-          <SectionHead title="Wardrobe" />
-          <ListGroup>
-            <Row icon="shirt" title="Wardrobe" subtitle="Your clothes and accessories" onPress={() => router.push('/style/wardrobe')} />
-            <Row icon="layers" tone="stone" title="Outfits" subtitle="Build and plan your looks" onPress={() => router.push('/style/outfits')} />
-            <Row icon="calendar" tone="stone" title="Outfit calendar" subtitle="Looks planned by day" onPress={() => router.push('/style/outfits/calendar')} />
-            <Row icon="sparkle" tone="stone" title="What can I wear?" subtitle="Suggestions from your saved looks" onPress={() => router.push('/style/outfits/suggest')} />
-            <Row icon="bag" tone="stone" title="Wishlist" subtitle="Things you’re thinking about" onPress={() => router.push('/style/wishlist')} />
-          </ListGroup>
-        </>
-      ) : null}
-      {routines ? (
-        <>
-          <SectionHead title="Beauty" />
-          <ListGroup>
-            <Row icon="sparkle" tone="lilac" title="Beauty routines" subtitle="Your steps, checked off each day" onPress={() => router.push('/style/beauty')} />
-            <Row icon="package" tone="lilac" title="Product shelf" subtitle="Opened and use-by dates you entered" onPress={() => router.push('/style/beauty/products')} />
-            <Row icon="image" tone="lilac" title="Progress gallery" subtitle="Private photos over time" onPress={() => router.push('/style/beauty/progress')} />
-            <Row icon="scissors" tone="lilac" title="Appointments" subtitle="Salon, nails and treatments" onPress={() => router.push('/style/beauty/appointments')} />
-          </ListGroup>
-        </>
-      ) : null}
-      {hair ? (
-        <>
-          <SectionHead title="Hair" />
-          <ListGroup>
-            <Row icon="droplet" title="Hair journey" subtitle="Wash days, styles, treatments and trims" onPress={() => router.push('/style/hair')} />
-            <Row icon="image" title="Hairstyle inspiration" subtitle="Styles you saved" onPress={() => router.push('/style/hair/inspiration')} />
-          </ListGroup>
-        </>
-      ) : null}
-      {!wardrobe || !routines || !hair ? (
-        <ListGroup>
-          <Row icon="settings" title="Manage spaces" subtitle="Turn wardrobe, beauty or hair back on" onPress={() => router.push('/spaces')} />
-        </ListGroup>
-      ) : null}
+      {options.length > 1 ? <Segmented label="Style sections" options={options} value={part} onChange={setChosen} /> : null}
+      {part === 'wardrobe' ? <WardrobeBody /> : null}
+      {part === 'outfits' ? <OutfitsBody /> : null}
+      {part === 'beauty' ? <BeautyBody /> : null}
+      {part === 'hair' ? <HairJourneyBody /> : null}
     </Screen>
   )
 }

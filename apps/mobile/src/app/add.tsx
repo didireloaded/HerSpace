@@ -9,6 +9,10 @@ export default function QuickAdd() {
   const { journal, wardrobe, routines, hair, goals } = profile.spaces
   return (
     <Screen>
+      <ListGroup boxed>
+        {journal ? <Row icon="journal" tone="stone" title="Journal entry" subtitle="Write a private note" onPress={() => router.replace('/entry')} /> : null}
+        {wardrobe ? <Row icon="shirt" title="Plan a look" subtitle="Pick an outfit for a day" onPress={() => router.replace('/outfit-plan')} /> : null}
+      </ListGroup>
       <SectionHead title="Plan" />
       <ListGroup boxed>
         <Row icon="calendar" title="Event" subtitle="Make time for something" onPress={() => router.replace('/plan')} />
@@ -23,7 +27,6 @@ export default function QuickAdd() {
         <>
           <SectionHead title="Journal" />
           <ListGroup boxed>
-            <Row icon="journal" tone="stone" title="Journal entry" subtitle="Write a private note" onPress={() => router.replace('/entry')} />
             <Row icon="mic" tone="stone" title="Voice note" subtitle="Record a private entry" onPress={() => router.replace('/record')} />
             <Row icon="heart" tone="stone" title="Mood check-in" subtitle="How you feel right now" onPress={() => router.replace('/mood')} />
           </ListGroup>

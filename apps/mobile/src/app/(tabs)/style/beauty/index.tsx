@@ -1,5 +1,6 @@
 import { router } from 'expo-router'
 import { Text, View } from 'react-native'
+import { tick } from '@/hooks'
 import { routineTimeLabels, todayKey, type Routine } from '@/model'
 import { SpaceOff } from '@/space-off'
 import { errorText, useStore } from '@/store'
@@ -7,20 +8,20 @@ import { radius, space, type, usePalette } from '@/theme'
 import { Action, Checkbox, Empty, IconButton, Screen, Small, TextAction } from '@/ui'
 
 // B02 Beauty routines. Each checked step is saved in today’s log for that routine.
-export default function Beauty() {
+export function BeautyBody() {
   const p = usePalette()
-  const { routines, routineLogs, products, profile, save, notify } = useStore()
-  if (!profile.spaces.routines) return <SpaceOff title="Beauty" space="Beauty" />
+  const { routines, routineLogs, products, save, notify } = useStore()
   const today = todayKey()
 
   function toggleStep(routine: Routine, stepId: string) {
     const log = routineLogs.find((l) => l.routineId === routine.id && l.date === today)
+    tick()
     const steps = log?.steps.includes(stepId) ? log.steps.filter((s) => s !== stepId) : [...(log?.steps ?? []), stepId]
     void save('routineLog', { routineId: routine.id, date: today, steps }, log?.id).catch((cause) => notify(errorText(cause), true))
   }
 
   return (
-    <Screen>
+    <>
       <View style={{ flexDirection: 'row', gap: space.s }}>
         <Action icon="plus" style={{ flex: 1 }} onPress={() => router.push('/routine')}>
           New routine
@@ -65,6 +66,16 @@ export default function Beauty() {
       <TextAction onPress={() => router.push('/style/beauty/progress')}>Progress gallery</TextAction>
       <TextAction onPress={() => router.push('/style/beauty/appointments')}>Beauty appointments</TextAction>
       <Small>Her Space doesn’t give skincare or medical advice. For reactions or concerns, talk to a pharmacist or doctor.</Small>
+    </>
+  )
+}
+
+export default function Beauty() {
+  const { profile } = useStore()
+  if (!profile.spaces.routines) return <SpaceOff title="Beauty" space="Beauty" />
+  return (
+    <Screen>
+      <BeautyBody />
     </Screen>
   )
 }

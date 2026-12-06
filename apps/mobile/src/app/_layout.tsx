@@ -86,7 +86,7 @@ export default function RootLayout() {
         <Suspense fallback={<Loading />}>
           <SQLiteProvider databaseName={DATABASE_NAME} onInit={openDatabase} useSuspense>
             <StoreProvider>
-              <StatusBar style="auto" />
+              <StatusBar style="dark" />
               <LockGate>
                 <Stack screenOptions={sheet}>
                   <Stack.Screen name="index" options={page} />

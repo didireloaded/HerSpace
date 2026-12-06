@@ -1,7 +1,14 @@
+import * as Haptics from 'expo-haptics'
+import { Platform } from 'react-native'
 import { router, type Href } from 'expo-router'
 import { useCallback } from 'react'
 import { todayKey, type Garment, type Outfit, type Task } from './model'
 import { errorText, useStore } from './store'
+
+// A light tap when something is ticked off. Phones only; the web preview has no haptics.
+export function tick() {
+  if (Platform.OS !== 'web') void Haptics.selectionAsync().catch(() => undefined)
+}
 
 // Checking off a one-off task flips `done`; a habit records the day, so each day is its own
 // completion and history stays intact. Undo puts back exactly what was there.
@@ -20,6 +27,7 @@ export function useToggleTask(day = todayKey()) {
                 : [...task.doneDates, day],
             }
       const nowDone = task.repeat === 'none' ? next.done : next.doneDates.includes(day)
+      tick()
       save('task', next, id)
         .then(() =>
           notify(nowDone ? `Done: ${task.title}` : `Not done: ${task.title}`, false, () =>
@@ -48,7 +56,7 @@ export function useLogWear() {
 
 export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/today'))
 
-const tabRoots = ['/today', '/life', '/style', '/connect', '/explore']
+const tabRoots = ['/today', '/planner', '/journal', '/style', '/more']
 
 // Leaves a sheet for another screen. Another sheet swaps in place. A tab screen opens after the
 // sheet closes, so it lands in its own tab's history instead of stacking a second set of tabs.
@@ -59,7 +67,7 @@ export function leaveSheetFor(href: Href) {
     return
   }
   goBack()
-  router.push(href)
+  router.push(href, { withAnchor: true })
 }
 
 export function stripMeta<T extends { id: string; revision: number; createdAt: string; updatedAt: string }>(item: T) {

@@ -12,12 +12,11 @@ import { noFilters } from '@/model'
 const PAGE = 40
 
 // W01 Wardrobe
-export default function Wardrobe() {
+export function WardrobeBody() {
   const { garments, profile, updateProfile } = useStore()
   const [query, setQuery] = useState('')
   const [shown, setShown] = useState(PAGE)
   const [error, setError] = useState('')
-  if (!profile.spaces.wardrobe) return <SpaceOff title="Wardrobe" space="Wardrobe" />
   const q = query.trim().toLowerCase()
   const filters = profile.filters
   const active = activeFilterCount(filters)
@@ -25,7 +24,7 @@ export default function Wardrobe() {
     `${item.name} ${item.color} ${item.category} ${item.notes}`.toLowerCase().includes(q),
   )
   return (
-    <Screen>
+    <>
       {garments.length === 0 ? (
         <Empty
           icon="shirt"
@@ -47,7 +46,6 @@ export default function Wardrobe() {
               contentContainerStyle={{ gap: space.s, paddingHorizontal: gutter }}
             >
               <Chip label={active ? `Filters (${active})` : 'Filters'} selected={active > 0} onPress={() => router.push('/filters')} />
-              <Chip label="Outfits" selected={false} onPress={() => router.push('/style/outfits')} />
               <Chip label="Wear history" selected={false} onPress={() => router.push('/style/wardrobe/insights')} />
               <Chip label="Laundry and lending" selected={false} onPress={() => router.push('/style/wardrobe/availability')} />
               <Chip label="Wishlist" selected={false} onPress={() => router.push('/style/wishlist')} />
@@ -86,6 +84,16 @@ export default function Wardrobe() {
           )}
         </>
       )}
+    </>
+  )
+}
+
+export default function Wardrobe() {
+  const { profile } = useStore()
+  if (!profile.spaces.wardrobe) return <SpaceOff title="Wardrobe" space="Wardrobe" />
+  return (
+    <Screen>
+      <WardrobeBody />
     </Screen>
   )
 }

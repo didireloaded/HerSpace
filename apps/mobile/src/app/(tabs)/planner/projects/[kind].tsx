@@ -7,7 +7,7 @@ import { Empty, ListGroup, Row, Screen, SectionHead, TextAction } from '@/ui'
 export default function Projects() {
   const { kind } = useLocalSearchParams<{ kind: string }>()
   const { projects } = useStore()
-  if (kind === 'goal') return <Redirect href="/life/goals" />
+  if (kind === 'goal') return <Redirect href="/planner/goals" />
   if (!isProjectKind(kind))
     return (
       <Screen>

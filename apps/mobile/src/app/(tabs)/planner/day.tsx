@@ -106,7 +106,7 @@ export default function DayAgenda() {
                     icon="layers"
                     title={outfit?.name ?? 'Removed outfit'}
                     subtitle={l.note || undefined}
-                    onPress={() => outfit && router.push({ pathname: '/style/outfits/[id]', params: { id: outfit.id } })}
+                    onPress={() => outfit && router.push({ pathname: '/style/outfits/[id]', params: { id: outfit.id } }, { withAnchor: true })}
                   />
                 )
               })}

@@ -78,7 +78,7 @@ export default function Moods() {
                   subtitle={[dateLabel(m.date, { weekday: 'short', day: 'numeric', month: 'short' }), m.note].filter(Boolean).join(' · ')}
                   onPress={() =>
                     m.from === 'entry'
-                      ? router.push({ pathname: '/life/journal/[id]', params: { id: m.id } })
+                      ? router.push({ pathname: '/journal/[id]', params: { id: m.id } })
                       : router.push({ pathname: '/mood', params: { id: m.id } })
                   }
                 />

@@ -5,7 +5,6 @@ import { usePalette } from '@/theme'
 const titles: Record<string, string> = {
   index: 'Profile and settings',
   profile: 'Your profile',
-  appearance: 'Appearance',
   notifications: 'Notifications',
   security: 'Security',
   devices: 'Devices',

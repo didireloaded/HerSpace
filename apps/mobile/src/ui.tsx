@@ -265,6 +265,51 @@ export function Empty({
   )
 }
 
+// A quiet one-line empty state for sections inside a busier screen.
+export function EmptyLine({ children }: { children: string }) {
+  const p = usePalette()
+  return <Text style={[type.body, { color: p.muted, paddingVertical: space.s }]}>{children}</Text>
+}
+
+// iOS-style segmented control: switches content in place instead of opening another screen.
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: readonly { value: T; label: string }[]
+  value: T
+  onChange: (value: T) => void
+  label: string
+}) {
+  const p = usePalette()
+  return (
+    <View accessibilityRole="tablist" accessibilityLabel={label} style={[styles.segmented, { backgroundColor: p.fill }]}>
+      {options.map((o) => {
+        const selected = o.value === value
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(o.value)}
+            hitSlop={{ top: 4, bottom: 4 }}
+            style={[
+              styles.segment,
+              selected && { backgroundColor: p.surface, borderColor: p.line, borderWidth: StyleSheet.hairlineWidth },
+            ]}
+          >
+            <Text numberOfLines={1} style={{ fontSize: 13, lineHeight: 18, fontWeight: '600', color: selected ? p.ink : p.muted }}>
+              {o.label}
+            </Text>
+          </Pressable>
+        )
+      })}
+    </View>
+  )
+}
+
 export function PrivacyNote({ children }: { children: string }) {
   const p = usePalette()
   return (
@@ -1028,6 +1073,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: space.m,
     minHeight: 44,
   },
+  segmented: { flexDirection: 'row', padding: 2, borderRadius: radius.control, gap: 2 },
+  segment: { flex: 1, minHeight: 36, borderRadius: radius.control - 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
   chip: {
     minHeight: 40,
     paddingHorizontal: space.m,

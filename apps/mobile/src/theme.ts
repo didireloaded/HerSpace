@@ -1,14 +1,12 @@
-import { useColorScheme } from 'react-native'
-
-import { darkColors, gutter, lightColors, radius, spacing, typeScale, type ColorTokens } from '@her-space/design-tokens'
+import { gutter, lightColors, radius, spacing, typeScale, type ColorTokens } from '@her-space/design-tokens'
 
 const light: ColorTokens = lightColors
-const dark: ColorTokens = darkColors
 
 export type Palette = ColorTokens
 
 export function usePalette(): Palette {
-  return useColorScheme() === 'dark' ? dark : light
+  // Light only, like the prototype. The dark palette was removed on 2026-12-06 at the owner's request.
+  return light
 }
 
 export type Tone = 'sage' | 'stone' | 'lilac' | 'blue'

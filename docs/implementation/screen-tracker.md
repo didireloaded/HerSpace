@@ -34,11 +34,11 @@ Legend for **Status**: `Not started`, `Blocked` (waits on a decision or service)
 | ID | Screen | Route | Data contract | Schema | Status | Notes |
 |---|---|---|---|---|---|---|
 | T01 | Today | `/today` | events, tasks, routines, home_widgets | 4/4 | Local UI | today/index |
-| T02 | My calendar | `/today/calendar` | events, recurrence_rules | 2/2 | Local UI | today/calendar |
+| T02 | My calendar | `/today/calendar` | events, recurrence_rules | 2/2 | Local UI | planner/calendar |
 | T03 | Quick add | `/today/add` | user_modules, events, tasks | 3/3 | Local UI | add.tsx sheet |
 | T04 | Create event | `/today/calendar/new` | events, event_links, reminders | 2/3 | Local UI | plan.tsx sheet |
-| T05 | Day agenda | `/today/calendar/day` | events, tasks, routine_logs | 3/3 | Local UI | today/day |
-| T06 | Tasks and habits | `/today/tasks` | tasks, task_occurrences, habit_logs | 1/3 | Local UI | today/tasks, habits by day |
+| T05 | Day agenda | `/today/calendar/day` | events, tasks, routine_logs | 3/3 | Local UI | planner/day |
+| T06 | Tasks and habits | `/today/tasks` | tasks, task_occurrences, habit_logs | 1/3 | Local UI | planner/tasks, habits by day |
 | T07 | Task editor | `/today/tasks/edit` | tasks, recurrence_rules, reminders | 3/3 | Local UI | task.tsx sheet, undo on check-off |
 | T08 | Notifications | `/today/inbox` | notifications, notification_reads | 1/2 | Local UI | today/inbox, built from local records |
 | T09 | Global search | `/search` | search_index, user_modules | 1/2 | Local UI | search.tsx sheet |
@@ -49,14 +49,14 @@ Legend for **Status**: `Not started`, `Blocked` (waits on a decision or service)
 
 | ID | Screen | Route | Data contract | Schema | Status | Notes |
 |---|---|---|---|---|---|---|
-| L01 | My Life | `/life` | user_modules, privacy_settings | 1/2 | Local UI | life/index |
+| L01 | My Life | `/life` | user_modules, privacy_settings | 1/2 | Local UI | planner/index (Plan tab) |
 | L02 | Manage spaces | `/life/spaces` | user_modules, consent_events | 2/2 | Local UI | spaces.tsx sheet |
-| J01 | Journal | `/life/journal` | journal_entries, media | 2/2 | Local UI | life/journal |
+| J01 | Journal | `/life/journal` | journal_entries, media | 2/2 | Local UI | journal/index (Journal tab) |
 | J02 | Write entry | `/life/journal/edit` | journal_entries, journal_attachments | 1/2 | Local UI | entry.tsx (no draft autosave yet) |
-| J03 | Entry detail | `/life/journal/:id` | journal_entries, journal_attachments | 1/2 | Local UI | life/journal/[id] |
+| J03 | Entry detail | `/life/journal/:id` | journal_entries, journal_attachments | 1/2 | Local UI | journal/[id] |
 | J04 | Voice journal | `/life/journal/record` | journal_attachments, media_jobs | 0/2 | Local UI | record.tsx, expo-audio |
-| J05 | Mood history | `/life/journal/moods` | journal_entries, mood_logs | 2/2 | Local UI | life/journal/moods |
-| L03 | Personal goals | `/life/goals` | goals, goal_milestones | 2/2 | Local UI | life/goals |
+| J05 | Mood history | `/life/journal/moods` | journal_entries, mood_logs | 2/2 | Local UI | journal/moods |
+| L03 | Personal goals | `/life/goals` | goals, goal_milestones | 2/2 | Local UI | planner/goals |
 | L04 | Goal editor | `/life/goals/edit` | goals, goal_milestones, reminders | 3/3 | Local UI | project.tsx sheet |
 
 ## Phase 1 / STYLE
@@ -106,8 +106,8 @@ Legend for **Status**: `Not started`, `Blocked` (waits on a decision or service)
 | Z04 | Notifications settings | `/settings/notifications` | notification_preferences, push_devices | 2/2 | Local UI | settings/notifications |
 | Z05 | Security | `/settings/security` | sessions, device_security | 1/2 | Local UI | settings/security (app lock only) |
 | Z06 | Active devices | `/settings/devices` | auth_sessions, device_registrations | 2/2 | Local UI | settings/devices, this phone only |
-| Z07 | Privacy and consent | `/settings/privacy` | consents, privacy_settings, share_grants | 1/3 | Local UI | settings/privacy |
-| Z08 | Shared access | `/settings/sharing` | share_grants, space_members, trusted_contacts | 0/3 | Local UI | settings/sharing, nothing shared yet |
+| Z07 | Privacy and consent | `/settings/privacy` | consents, privacy_settings, share_grants | 2/3 | Local UI | settings/privacy |
+| Z08 | Shared access | `/settings/sharing` | share_grants, space_members, trusted_contacts | 1/3 | Local UI | settings/sharing, nothing shared yet |
 | Z09 | Export my data | `/settings/export` | export_jobs, audit_events | 2/2 | Local UI | settings/export, JSON via share sheet |
 | Z10 | Export status | `/settings/export/:id` | export_jobs, media | 2/2 | Local UI | settings/export/[id] |
 | Z11 | Delete account | `/settings/delete` | deletion_jobs, audit_events | 2/2 | Local UI | settings/delete, erases this phone |
@@ -163,13 +163,13 @@ Legend for **Status**: `Not started`, `Blocked` (waits on a decision or service)
 | M01 | Motherhood setup | `/life/motherhood/setup` | family_members, health_consents, child_profiles | 0/3 | Not started |  |
 | M02 | Pregnancy home | `/life/motherhood/pregnancy` | pregnancy_profiles, health_appointments | 0/2 | Not started |  |
 | M03 | Pregnancy timeline | `/life/motherhood/pregnancy/timeline` | pregnancy_profiles, pregnancy_logs | 0/2 | Not started |  |
-| M04 | Pregnancy entry | `/life/motherhood/pregnancy/log` | pregnancy_logs, media, share_grants | 1/3 | Not started |  |
+| M04 | Pregnancy entry | `/life/motherhood/pregnancy/log` | pregnancy_logs, media, share_grants | 2/3 | Not started |  |
 | M05 | Baby preparation | `/life/motherhood/preparation` | checklists, checklist_items | 0/2 | Not started |  |
 | M06 | Baby profile | `/life/motherhood/baby/edit` | child_profiles, family_members, media | 1/3 | Not started |  |
 | M07 | Baby home | `/life/motherhood/baby/:id` | child_profiles, care_logs, baby_milestones | 0/3 | Not started |  |
 | M08 | Baby care log | `/life/motherhood/baby/log` | care_logs, family_members | 0/2 | Not started |  |
-| M09 | Milestone album | `/life/motherhood/baby/milestones` | baby_milestones, media, share_grants | 1/3 | Not started |  |
-| M10 | Add milestone | `/life/motherhood/baby/milestones/edit` | baby_milestones, media, share_grants | 1/3 | Not started |  |
+| M09 | Milestone album | `/life/motherhood/baby/milestones` | baby_milestones, media, share_grants | 2/3 | Not started |  |
+| M10 | Add milestone | `/life/motherhood/baby/milestones/edit` | baby_milestones, media, share_grants | 2/3 | Not started |  |
 | M11 | Postpartum journal | `/life/motherhood/postpartum` | journal_entries, health_logs, health_consents | 1/3 | Not started |  |
 | M12 | Life transition | `/life/motherhood/transition` | pregnancy_profiles, user_modules, reminders | 2/3 | Not started |  |
 
@@ -179,7 +179,7 @@ Legend for **Status**: `Not started`, `Blocked` (waits on a decision or service)
 |---|---|---|---|---|---|---|
 | Y01 | Family space | `/life/family` | spaces, space_members, shared_tasks | 0/3 | Not started |  |
 | Y02 | Invite household member | `/life/family/invite` | space_invites, space_members | 0/2 | Not started |  |
-| Y03 | Members and access | `/life/family/members` | spaces, space_members, share_grants | 0/3 | Not started |  |
+| Y03 | Members and access | `/life/family/members` | spaces, space_members, share_grants | 1/3 | Not started |  |
 | Y04 | Shared calendar | `/life/family/calendar` | events, space_members, event_links | 1/3 | Not started |  |
 | Y05 | Household tasks | `/life/family/tasks` | shared_tasks, task_occurrences, space_members | 0/3 | Not started |  |
 | Y06 | Assign a task | `/life/family/tasks/edit` | shared_tasks, reminders | 1/2 | Not started |  |
@@ -192,12 +192,12 @@ Legend for **Status**: `Not started`, `Blocked` (waits on a decision or service)
 | ID | Screen | Route | Data contract | Schema | Status | Notes |
 |---|---|---|---|---|---|---|
 | R01 | Relationships | `/life/relationships` | spaces, space_members, relationship_settings | 0/3 | Not started |  |
-| R02 | Partner connection | `/life/relationships/connect` | space_invites, space_members, share_grants | 0/3 | Not started |  |
-| R03 | Relationship check-in | `/life/relationships/check-in` | relationship_checkins, share_grants | 0/2 | Not started |  |
-| R04 | Check-in together | `/life/relationships/check-in/:id` | relationship_checkins, share_grants | 0/2 | Not started |  |
+| R02 | Partner connection | `/life/relationships/connect` | space_invites, space_members, share_grants | 1/3 | Not started |  |
+| R03 | Relationship check-in | `/life/relationships/check-in` | relationship_checkins, share_grants | 1/2 | Not started |  |
+| R04 | Check-in together | `/life/relationships/check-in/:id` | relationship_checkins, share_grants | 1/2 | Not started |  |
 | R05 | Conversation prompts | `/life/relationships/prompts` | conversation_prompts, saved_content | 0/2 | Not started |  |
-| R06 | Date planner | `/life/relationships/dates/new` | events, event_links, share_grants | 1/3 | Not started |  |
-| R07 | Shared milestones | `/life/relationships/milestones` | relationship_milestones, media, share_grants | 1/3 | Not started |  |
+| R06 | Date planner | `/life/relationships/dates/new` | events, event_links, share_grants | 2/3 | Not started |  |
+| R07 | Shared milestones | `/life/relationships/milestones` | relationship_milestones, media, share_grants | 2/3 | Not started |  |
 | R08 | Shared goal editor | `/life/relationships/goals/edit` | goals, goal_milestones, space_members | 2/3 | Not started |  |
 
 ## Phase 2 / MONEY
@@ -226,7 +226,7 @@ Legend for **Status**: `Not started`, `Blocked` (waits on a decision or service)
 | S03 | Start safety check-in | `/safety/check-in/start` | safety_sessions, trusted_contacts, alert_jobs | 0/3 | Not started |  |
 | S04 | Active check-in | `/safety/check-in/active` | safety_sessions, safety_events, alert_jobs | 0/3 | Not started |  |
 | S05 | Check-in complete | `/safety/check-in/complete` | safety_sessions, safety_events | 0/2 | Not started |  |
-| S06 | Location sharing | `/safety/location` | location_sessions, location_points, share_grants | 0/3 | Not started |  |
+| S06 | Location sharing | `/safety/location` | location_sessions, location_points, share_grants | 1/3 | Not started |  |
 | S07 | Invite trusted contact | `/safety/contacts/invite` | contact_invites, trusted_contacts | 0/2 | Not started |  |
 | S08 | Missed check-in | `/safety/check-in/missed` | safety_sessions, alert_attempts, safety_events | 0/3 | Not started |  |
 | S09 | Safety permissions | `/safety/settings` | safety_settings, location_sessions, consents | 1/3 | Not started |  |
@@ -265,8 +265,8 @@ Legend for **Status**: `Not started`, `Blocked` (waits on a decision or service)
 | P06 | Packing and outfits | `/life/trips/:id/packing` | checklists, checklist_items, outfit_plans | 1/3 | Not started |  |
 | P07 | Trip expenses | `/life/trips/:id/expenses` | trip_expenses, expense_splits, settlements | 0/3 | Not started |  |
 | P08 | Split expense editor | `/life/trips/:id/expenses/edit` | trip_expenses, expense_splits | 0/2 | Not started |  |
-| P09 | Trip album | `/life/trips/:id/album` | trip_media, media, share_grants | 1/3 | Not started |  |
-| P10 | Trip members | `/life/trips/:id/members` | trip_members, space_invites, share_grants | 0/3 | Not started |  |
+| P09 | Trip album | `/life/trips/:id/album` | trip_media, media, share_grants | 2/3 | Not started |  |
+| P10 | Trip members | `/life/trips/:id/members` | trip_members, space_invites, share_grants | 1/3 | Not started |  |
 
 ## Phase 3 / EVENTS
 

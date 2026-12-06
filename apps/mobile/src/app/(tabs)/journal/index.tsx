@@ -39,7 +39,7 @@ export default function Journal() {
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <PrivacyNote>Stored only on this phone</PrivacyNote>
-          <TextAction onPress={() => router.push('/life/journal/moods')}>Mood history</TextAction>
+          <TextAction onPress={() => router.push('/journal/moods')}>Mood history</TextAction>
         </View>
       </View>
       {shown.length ? (
@@ -51,7 +51,7 @@ export default function Journal() {
               tone="stone"
               title={entry.title}
               subtitle={[entry.date ? longDate(entry.date) : '', entry.mood ? moodLabels[entry.mood] : ''].filter(Boolean).join(' · ')}
-              onPress={() => router.push({ pathname: '/life/journal/[id]', params: { id: entry.id } })}
+              onPress={() => router.push({ pathname: '/journal/[id]', params: { id: entry.id } })}
             />
           ))}
         </ListGroup>

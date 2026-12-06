@@ -18,12 +18,13 @@ function HeaderButton({ icon, label, onPress }: { icon: IconName; label: string;
   )
 }
 
-export function HeaderActions({ quickAdd }: { quickAdd?: boolean }) {
+// Quick add and search on every tab; notifications only on Today. Settings live in the More tab.
+export function HeaderActions({ bell }: { bell?: boolean }) {
   return (
     <View style={styles.actions}>
-      {quickAdd && <HeaderButton icon="plus" label="Quick add" onPress={() => router.push('/add')} />}
+      <HeaderButton icon="plus" label="Quick add" onPress={() => router.push('/add')} />
       <HeaderButton icon="search" label="Search" onPress={() => router.push('/search')} />
-      <HeaderButton icon="user" label="Profile and settings" onPress={() => router.push('/settings')} />
+      {bell && <HeaderButton icon="bell" label="Notifications" onPress={() => router.push('/today/inbox')} />}
     </View>
   )
 }
@@ -31,11 +32,11 @@ export function HeaderActions({ quickAdd }: { quickAdd?: boolean }) {
 // Each tab owns a native stack with an iOS large title, matching the prototype's page titles.
 export function TabStack({
   title,
-  quickAdd,
+  bell,
   titles = {},
 }: {
   title: string
-  quickAdd?: boolean
+  bell?: boolean
   titles?: Record<string, string>
 }) {
   const p = usePalette()
@@ -50,13 +51,12 @@ export function TabStack({
         headerTitleStyle: { color: p.ink },
         headerLargeTitleStyle: { color: p.ink },
         contentStyle: { backgroundColor: p.canvas },
-        headerRight: () => <HeaderActions />,
         headerBackButtonDisplayMode: 'minimal',
       }}
     >
       <Stack.Screen
         name="index"
-        options={{ title, headerRight: () => <HeaderActions quickAdd={quickAdd} /> }}
+        options={{ title, headerRight: () => <HeaderActions bell={bell} /> }}
       />
       {Object.entries(titles).map(([name, screenTitle]) => (
         <Stack.Screen key={name} name={name} options={{ title: screenTitle }} />

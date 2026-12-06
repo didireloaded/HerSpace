@@ -10,14 +10,13 @@ import { gutter, space, type, usePalette } from '@/theme'
 import { Action, Chip, Empty, Screen, Small, TextAction } from '@/ui'
 
 // W08 Saved outfits
-export default function Outfits() {
+export function OutfitsBody() {
   const p = usePalette()
-  const { outfits, garments, profile } = useStore()
+  const { outfits, garments } = useStore()
   const [occasion, setOccasion] = useState<Occasion | ''>('')
   const [season, setSeason] = useState<Season | ''>('')
   const [readyOnly, setReadyOnly] = useState(false)
   const [archived, setArchived] = useState(false)
-  if (!profile.spaces.wardrobe) return <SpaceOff title="Outfits" space="Wardrobe" />
   const list = outfits.filter(
     (o) =>
       o.archived === archived &&
@@ -26,7 +25,7 @@ export default function Outfits() {
       (!readyOnly || unavailable(o, garments).length === 0),
   )
   return (
-    <Screen>
+    <>
       <View style={{ gap: space.m }}>
         <View style={{ flexDirection: 'row', gap: space.s }}>
           <Action icon="plus" style={{ flex: 1 }} onPress={() => router.push('/outfit')}>
@@ -78,6 +77,16 @@ export default function Outfits() {
           text={outfits.length ? 'Try other filters.' : 'Put together a look from your wardrobe.'}
         />
       )}
+    </>
+  )
+}
+
+export default function Outfits() {
+  const { profile } = useStore()
+  if (!profile.spaces.wardrobe) return <SpaceOff title="Outfits" space="Wardrobe" />
+  return (
+    <Screen>
+      <OutfitsBody />
     </Screen>
   )
 }

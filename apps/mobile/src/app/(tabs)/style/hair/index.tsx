@@ -7,15 +7,14 @@ import { space } from '@/theme'
 import { Action, Empty, ListGroup, Row, Screen, SectionHead, Small, TextAction } from '@/ui'
 
 // B09 Hair journey: a timeline of what you did, in your words.
-export default function HairJourney() {
-  const { hairLogs, hairStyles, plans, profile } = useStore()
-  if (!profile.spaces.hair) return <SpaceOff title="Hair journey" space="Hair" />
+export function HairJourneyBody() {
+  const { hairLogs, hairStyles, plans } = useStore()
   const today = todayKey()
   const logs = [...hairLogs].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
   const lastWash = logs.find((l) => l.activity === 'Wash day')
   const next = plans.filter((p) => p.kind === 'appointment' && p.date >= today).sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0]
   return (
-    <Screen>
+    <>
       <View style={{ flexDirection: 'row', gap: space.s }}>
         <Action icon="plus" style={{ flex: 1 }} onPress={() => router.push('/hair-log')}>
           Log activity
@@ -52,6 +51,16 @@ export default function HairJourney() {
         <Empty icon="droplet" title="Start your hair journey" text="Log wash days, styles, treatments and trims to see your own routine over time." />
       )}
       <TextAction onPress={() => router.push('/style/beauty/appointments')}>Appointments</TextAction>
+    </>
+  )
+}
+
+export default function HairJourney() {
+  const { profile } = useStore()
+  if (!profile.spaces.hair) return <SpaceOff title="Hair journey" space="Hair" />
+  return (
+    <Screen>
+      <HairJourneyBody />
     </Screen>
   )
 }
