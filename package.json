@@ -1,0 +1,20 @@
+{
+  "name": "her-space",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:mobile": "pnpm --filter @her-space/mobile start",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "db:test": "pnpm --filter @her-space/supabase-tests test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "turbo": "2.11.13",
+    "typescript": "~6.0.3"
+  }
+}

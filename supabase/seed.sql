@@ -1,0 +1,2 @@
+-- Intentionally empty. Her Space ships no demo accounts or sample personal data.
+-- Module definitions and feature flags are inserted by migrations, not seeds.

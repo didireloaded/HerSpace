@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Her Space",
+    "slug": "her-space",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.herspace.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Her Space uses your photos so you can add pictures of clothes to your wardrobe.",
+        "NSCameraUsageDescription": "Her Space uses the camera so you can photograph clothes for your wardrobe."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Her Space uses your photos so you can add pictures of clothes to your wardrobe.",
+          "cameraPermission": "Her Space uses the camera so you can photograph clothes for your wardrobe."
+        }
+      ],
+      "expo-image",
+      "expo-audio",
+      "expo-sharing",
+      "expo-secure-store"
+    ],
+    "scheme": "herspace",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
