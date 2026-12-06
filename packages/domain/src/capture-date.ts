@@ -16,7 +16,7 @@ const MONTHS: Record<string, number> = {
 }
 
 const SLASH_DATE = /(?<![\d/])(\d{1,2})\/(\d{1,2})\/(\d{4})(?![\d/])/
-const NAMED_DATE = /(?<!\d)(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,9})\.?(?:,?\s+(\d{4})(?!\d))?/gi
+const NAMED_DATE = /(?<!\d)(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,9})\.?(?:,?\s+(\d{4,}))?/gi
 
 function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate()
@@ -44,14 +44,12 @@ function shiftDays(key: DayKey, delta: number): DayKey | null {
 
 /**
  * Reads a calendar day from receipt or voice text. Day comes before month in
- * numeric dates (DD/MM/YYYY). Returns null when the text has no readable date
+ * numeric dates (DD/MM/YYYY). An explicit date beats today/yesterday; an
+ * explicit date that does not exist returns null instead of falling back.
+ * A year must be 19xx or 20xx. Returns null when the text has no readable date
  * or the date does not exist.
  */
 export function parseCaptureDate(text: string, today: DayKey): DayKey | null {
-  const lower = text.toLowerCase()
-  if (/\byesterday\b/.test(lower)) return shiftDays(today, -1)
-  if (/\btoday\b/.test(lower)) return today
-
   const slash = SLASH_DATE.exec(text)
   if (slash) return toDayKey(Number(slash[3]), Number(slash[2]), Number(slash[1]))
 
@@ -59,7 +57,13 @@ export function parseCaptureDate(text: string, today: DayKey): DayKey | null {
   for (const match of text.matchAll(NAMED_DATE)) {
     const month = MONTHS[match[2].toLowerCase()]
     if (!month) continue
-    return toDayKey(match[3] ? Number(match[3]) : referenceYear, month, Number(match[1]))
+    const yearText = match[3]
+    if (yearText !== undefined && !/^(?:19|20)\d\d$/.test(yearText)) return null
+    return toDayKey(yearText ? Number(yearText) : referenceYear, month, Number(match[1]))
   }
+
+  const lower = text.toLowerCase()
+  if (/\byesterday\b/.test(lower)) return shiftDays(today, -1)
+  if (/\btoday\b/.test(lower)) return today
   return null
 }
