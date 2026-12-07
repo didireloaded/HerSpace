@@ -1,5 +1,7 @@
 # Her Space architecture
 
+> Backend change, 2026-12-07: Appwrite replaces Supabase. The Supabase sections below describe the retired design and have not been rewritten yet. The on-device layers are current.
+
 Sources: `Her_Space_Product_Bible.pdf` (what to build), the Master Technical Implementation Prompt (how to engineer it) and the Backend and Integrations brief. The approved visual direction is the Figma Make prototype; its tokens live in `packages/design-tokens`.
 
 ## Repository

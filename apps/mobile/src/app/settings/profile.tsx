@@ -51,7 +51,6 @@ export default function ProfileSettings() {
       >
         Save changes
       </Action>
-      <Small>Email and password will appear here once accounts are available.</Small>
     </Screen>
   )
 }

@@ -18,6 +18,7 @@ import {
 } from '@/model'
 import { buildNotices } from '@/notices'
 import { useStore } from '@/store'
+import { suggestionHref, useSuggestions } from '@/suggest'
 import { space, type, usePalette } from '@/theme'
 
 const prompts = [
@@ -43,6 +44,7 @@ export default function Today() {
   const { plans, tasks, outfits, outfitPlans, profile, routines, routineLogs } = store
   const today = todayKey()
   const toggle = useToggleTask(today)
+  const { suggestion, record } = useSuggestions()
   const unread = buildNotices(store, profile, today).filter((n) => !profile.readNotices.includes(n.key)).length
   const visible = (id: string) => profile.widgets.some((w) => w.id === id && w.visible)
 
@@ -156,6 +158,37 @@ export default function Today() {
             {dueToday.length ? <Bar value={doneToday / dueToday.length} /> : null}
           </View>
         </Card>
+
+        {suggestion ? (
+          <Card style={{ gap: space.m }}>
+            <View style={{ gap: 4 }}>
+              <Text style={[type.label, { color: p.accent, fontSize: 13 }]}>Suggestion</Text>
+              <Text numberOfLines={2} style={[type.cardTitle, { color: p.ink, fontWeight: '500' }]}>
+                {suggestion.title}
+              </Text>
+              <Text style={[type.small, { color: p.muted }]}>{suggestion.reason}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xl }}>
+              <LinkText
+                onPress={() => {
+                  void record(suggestion, 'used').catch(() => undefined)
+                  router.push(suggestionHref(suggestion))
+                }}
+              >
+                {suggestion.action}
+              </LinkText>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Not now: ${suggestion.title}`}
+                hitSlop={8}
+                onPress={() => void record(suggestion, 'dismissed').catch(() => undefined)}
+                style={{ minHeight: 44, justifyContent: 'center' }}
+              >
+                <Text style={{ color: p.muted, fontSize: 15, fontWeight: '500' }}>Not now</Text>
+              </Pressable>
+            </View>
+          </Card>
+        ) : null}
       </View>
 
       <View>
