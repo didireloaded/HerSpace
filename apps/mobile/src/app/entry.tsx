@@ -13,14 +13,14 @@ import { Action, Choices, DateField, Field, FieldLabel, FormError, FormSheet, Ic
 
 // J02 Write entry, also used for T11 Daily note when opened with a prompt.
 export default function EntrySheet() {
-  const params = useLocalSearchParams<{ id?: string; prompt?: string; audio?: string }>()
+  const params = useLocalSearchParams<{ id?: string; prompt?: string; audio?: string; body?: string }>()
   const p = usePalette()
   const { entries, save, remove, notify } = useStore()
   const entry = entries.find((item) => item.id === params.id)
   const prompt = entry?.prompt ?? params.prompt ?? ''
   const [title, setTitle] = useState(entry?.title ?? '')
   const [date, setDate] = useState(entry?.date ?? todayKey())
-  const [body, setBody] = useState(entry?.body ?? '')
+  const [body, setBody] = useState(entry?.body ?? params.body ?? '')
   const [mood, setMood] = useState<Mood | ''>(entry?.mood ?? '')
   const [tags, setTags] = useState((entry?.tags ?? []).join(', '))
   const [photos, setPhotos] = useState<string[]>(entry?.photos ?? [])

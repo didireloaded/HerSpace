@@ -27,6 +27,18 @@ async function loadSpeech(): Promise<typeof import("expo-speech-recognition")> {
   }
 }
 
+// Asks for speech recognition permission (the module also asks for the microphone on iOS).
+// "unavailable" means this build has no recogniser, which is not a refusal by the user.
+export async function requestSpeechPermission(): Promise<"granted" | "denied" | "unavailable"> {
+  try {
+    const { ExpoSpeechRecognitionModule } = await loadSpeech();
+    const result = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+    return result.granted ? "granted" : "denied";
+  } catch {
+    return "unavailable";
+  }
+}
+
 export async function recognizeReceiptText(imageUri: string): Promise<string[]> {
   const extractor = await loadTextExtractor();
   if (!extractor.isSupported) {
