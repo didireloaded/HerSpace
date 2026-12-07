@@ -42,11 +42,12 @@ export default function GarmentSheet() {
   )
   const [condition, setCondition] = useState<Condition | ''>(item?.condition ?? '')
   const [notes, setNotes] = useState(item?.notes ?? '')
+  const [care, setCare] = useState(item?.care ?? '')
   const usedIn = item ? outfits.filter((o) => o.items.includes(item.id)) : []
   const duplicate = garments.find(
     (g) => g.id !== item?.id && g.category === category && name.trim() && g.name.trim().toLowerCase() === name.trim().toLowerCase(),
   )
-  const preview = { ...(item ?? {}), id: '', revision: 0, createdAt: '', updatedAt: '', name, category, color, favorite, photo, original: '', seasons: [], occasions: [], price: null, currency, condition, status: 'available' as const, lentTo: '', returnBy: '', notes }
+  const preview = { ...(item ?? {}), id: '', revision: 0, createdAt: '', updatedAt: '', name, category, color, favorite, photo, original: '', seasons: [], occasions: [], price: null, currency, condition, status: 'available' as const, lentTo: '', returnBy: '', care, notes }
 
   return (
     <>
@@ -88,6 +89,7 @@ export default function GarmentSheet() {
               status: item?.status ?? 'available',
               lentTo: item?.lentTo ?? '',
               returnBy: item?.returnBy ?? '',
+              care: care.trim(),
               notes: notes.trim(),
             },
             id,
@@ -147,8 +149,11 @@ export default function GarmentSheet() {
         </View>
         <Choices label="Condition" optional options={conditions} value={condition} onChange={(c) => setCondition(c === condition ? '' : c)} />
         <SwitchField label="Favourite" value={favorite} onChange={setFavorite} />
+        <Field label="Care" optional>
+          <Input value={care} onChangeText={setCare} maxLength={200} placeholder="Cold wash, dry flat" />
+        </Field>
         <Field label="Notes" optional>
-          <Input value={notes} onChangeText={setNotes} maxLength={500} multiline placeholder="Care, fit, where it came from" />
+          <Input value={notes} onChangeText={setNotes} maxLength={500} multiline placeholder="Fit, where it came from" />
         </Field>
       </FormSheet>
     </>

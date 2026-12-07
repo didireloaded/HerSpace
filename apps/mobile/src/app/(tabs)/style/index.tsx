@@ -1,7 +1,9 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
+import { TabScreen } from '@/kit'
+import { RootHeader } from '@/nav'
 import { useStore } from '@/store'
-import { Action, Empty, Screen, Segmented } from '@/ui'
+import { Action, Empty, Segmented } from '@/ui'
 import { BeautyBody } from './beauty'
 import { HairJourneyBody } from './hair'
 import { OutfitsBody } from './outfits'
@@ -28,23 +30,30 @@ export default function Style() {
 
   if (!part) {
     return (
-      <Screen>
+      <TabScreen header={<RootHeader title="Style" />}>
         <Empty icon="settings" title="Style spaces are turned off" text="Your items are still saved. Turn wardrobe, beauty or hair back on to see them here.">
           <Action secondary onPress={() => router.push('/spaces')}>
             Manage spaces
           </Action>
         </Empty>
-      </Screen>
+      </TabScreen>
     )
   }
 
+  const add: Record<Part, () => void> = {
+    wardrobe: () => router.push('/garment-add'),
+    outfits: () => router.push('/outfit'),
+    beauty: () => router.push('/routine'),
+    hair: () => router.push('/hair-log'),
+  }
+
   return (
-    <Screen>
+    <TabScreen header={<RootHeader title="Style" onAdd={add[part]} />}>
       {options.length > 1 ? <Segmented label="Style sections" options={options} value={part} onChange={setChosen} /> : null}
       {part === 'wardrobe' ? <WardrobeBody /> : null}
       {part === 'outfits' ? <OutfitsBody /> : null}
       {part === 'beauty' ? <BeautyBody /> : null}
       {part === 'hair' ? <HairJourneyBody /> : null}
-    </Screen>
+    </TabScreen>
   )
 }

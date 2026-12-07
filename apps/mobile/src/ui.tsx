@@ -4,6 +4,7 @@ import {
   AccessibilityInfo,
   ActivityIndicator,
   Animated,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -18,27 +19,30 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon, type IconName } from './icons'
+import { Canvas, navClearance, StatusScrim } from './kit'
 import { dateKey, readDate, readTime, timeKey } from './model'
 import { Image } from 'expo-image'
 import { useStore } from './store'
 import { gutter, radius, space, toneColors, type, usePalette, type Tone } from './theme'
 
 export function Screen({ children, padded = true }: { children: ReactNode; padded?: boolean }) {
-  const p = usePalette()
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: p.canvas }}
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{
-        paddingHorizontal: padded ? gutter : 0,
-        paddingTop: space.xs,
-        paddingBottom: space.x4,
-        gap: space.xxl,
-      }}
-    >
-      {children}
-    </ScrollView>
+    <View style={{ flex: 1 }}>
+      <Canvas />
+      <ScrollView
+        style={{ flex: 1 }}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          paddingHorizontal: padded ? gutter : 0,
+          paddingTop: space.m,
+          paddingBottom: navClearance + space.xxl,
+          gap: space.xxl,
+        }}
+      >
+        {children}
+      </ScrollView>
+    </View>
   )
 }
 
@@ -123,7 +127,7 @@ export function Action({
       style={({ pressed }) => [
         styles.action,
         secondary
-          ? { backgroundColor: pressed ? p.sage : p.surface, borderColor: p.line }
+          ? { backgroundColor: pressed ? p.fill : p.surface, borderColor: 'transparent' }
           : danger
             ? { backgroundColor: p.danger, borderColor: 'transparent', opacity: pressed ? 0.85 : 1 }
             : { backgroundColor: pressed ? p.accentPressed : p.accent, borderColor: 'transparent' },
@@ -136,7 +140,7 @@ export function Action({
       ) : (
         icon && <Icon name={icon} size={18} color={fg} />
       )}
-      <Text style={{ color: fg, fontSize: 15, fontWeight: '600' }}>
+      <Text style={{ color: fg, fontSize: 16, fontWeight: '600' }}>
         {pending ? 'Saving…' : children}
       </Text>
     </Pressable>
@@ -147,22 +151,19 @@ export function IconTile({ icon, tone = 'sage', size = 40 }: { icon: IconName; t
   const p = usePalette()
   const c = toneColors(p, tone)
   return (
-    <View style={[styles.tile, { width: size, height: size, backgroundColor: c.bg }]}>
-      <Icon name={icon} size={20} color={c.fg} />
+    // Round, like the tiles and circle buttons in kit.tsx: one icon-container shape across the app.
+    <View style={[styles.tile, { width: size, height: size, borderRadius: size / 2, backgroundColor: c.bg }]}>
+      <Icon name={icon} size={Math.round(Math.max(20, size * 0.42))} color={c.fg} />
     </View>
   )
 }
 
-export function ListGroup({ children, boxed }: { children: ReactNode; boxed?: boolean }) {
+// White rounded card. `boxed` is kept for older call sites; every group is a card now.
+export function ListGroup({ children }: { children: ReactNode; boxed?: boolean }) {
   const p = usePalette()
   return (
     <View
-      style={[
-        { backgroundColor: p.surface, borderColor: p.line },
-        boxed
-          ? { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.control, overflow: 'hidden' }
-          : { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
-      ]}
+      style={{ backgroundColor: p.surface, borderRadius: radius.media, overflow: 'hidden' }}
     >
       {markFirst(children)}
     </View>
@@ -256,7 +257,7 @@ export function Empty({
 }) {
   const p = usePalette()
   return (
-    <View style={[styles.empty, { backgroundColor: p.surface, borderColor: p.line }]}>
+    <View style={[styles.empty, { backgroundColor: p.surface }]}>
       <IconTile icon={icon} />
       <Text style={[type.rowTitle, { color: p.ink, marginTop: space.xs }]}>{title}</Text>
       <Text style={{ color: p.muted, fontSize: 14, lineHeight: 20 }}>{text}</Text>
@@ -285,7 +286,7 @@ export function Segmented<T extends string>({
 }) {
   const p = usePalette()
   return (
-    <View accessibilityRole="tablist" accessibilityLabel={label} style={[styles.segmented, { backgroundColor: p.fill }]}>
+    <View accessibilityRole="tablist" accessibilityLabel={label} style={[styles.segmented, { backgroundColor: p.surface }]}>
       {options.map((o) => {
         const selected = o.value === value
         return (
@@ -297,10 +298,10 @@ export function Segmented<T extends string>({
             hitSlop={{ top: 4, bottom: 4 }}
             style={[
               styles.segment,
-              selected && { backgroundColor: p.surface, borderColor: p.line, borderWidth: StyleSheet.hairlineWidth },
+              selected && { backgroundColor: p.accent },
             ]}
           >
-            <Text numberOfLines={1} style={{ fontSize: 13, lineHeight: 18, fontWeight: '600', color: selected ? p.ink : p.muted }}>
+            <Text numberOfLines={1} style={{ fontSize: 14, lineHeight: 18, fontWeight: '600', color: selected ? p.onAccent : p.ink }}>
               {o.label}
             </Text>
           </Pressable>
@@ -313,9 +314,11 @@ export function Segmented<T extends string>({
 export function PrivacyNote({ children }: { children: string }) {
   const p = usePalette()
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <Icon name="lock" size={15} color={p.muted} />
-      <Text style={[type.small, { color: p.muted }]}>{children}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6, flexShrink: 1 }}>
+      <View style={{ paddingTop: 2 }}>
+        <Icon name="lock" size={15} color={p.muted} />
+      </View>
+      <Text style={[type.small, { flex: 1, color: p.muted }]}>{children}</Text>
     </View>
   )
 }
@@ -621,9 +624,12 @@ export function FormSheet({
   onDelete,
   deleteLabel = 'Remove this item?',
   extra,
+  fullScreen,
 }: {
   children: ReactNode
   extra?: ReactNode
+  // Full-screen forms draw their own header, so the scroll content starts below the status bar.
+  fullScreen?: boolean
   submit: string
   onSubmit: () => Promise<string | void>
   onDelete?: () => Promise<string | void>
@@ -647,17 +653,17 @@ export function FormSheet({
     }
   }
   return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <Canvas />
     <ScrollView
-      style={{ flex: 1, backgroundColor: p.canvas }}
+      style={{ flex: 1 }}
       keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-      contentContainerStyle={{ padding: gutter, paddingBottom: insets.bottom + space.xxl, gap: space.l }}
+      // Under a transparent native header the scroll view insets itself below the bar.
+      contentInsetAdjustmentBehavior={fullScreen ? 'never' : 'automatic'}
+      contentContainerStyle={{ padding: gutter, paddingTop: fullScreen ? insets.top + space.m : gutter, paddingBottom: space.xxl, gap: space.l }}
     >
       {children}
       <FormError message={error} />
-      <Action pending={pending} onPress={() => void run(onSubmit)}>
-        {submit}
-      </Action>
       {extra}
       {onDelete &&
         (confirm ? (
@@ -676,6 +682,14 @@ export function FormSheet({
           </Pressable>
         ))}
     </ScrollView>
+      {fullScreen ? <StatusScrim /> : null}
+      {/* The floating tab bar sits over the bottom of tab screens, so the action has to clear it. */}
+      <View style={{ paddingHorizontal: gutter, paddingTop: space.s, paddingBottom: Math.max(insets.bottom, space.l) + (fullScreen ? 0 : navClearance) }}>
+        <Action pending={pending} onPress={() => void run(onSubmit)}>
+          {submit}
+        </Action>
+      </View>
+    </KeyboardAvoidingView>
   )
 }
 
@@ -700,7 +714,7 @@ export function Toast() {
   return (
     <Animated.View
       pointerEvents={visible && undo ? 'box-none' : 'none'}
-      style={[styles.toast, { opacity, bottom: insets.bottom + 64, backgroundColor: p.ink }]}
+      style={[styles.toast, { opacity, bottom: insets.bottom + 92, backgroundColor: p.ink }]}
     >
       <Icon name={toast.problem ? 'alert' : 'check'} size={18} color={p.canvas} />
       <Text style={{ color: p.canvas, fontWeight: '600', fontSize: 14, flex: 1 }}>{toast.text}</Text>
@@ -1028,7 +1042,7 @@ export function LoadingState({ rows = 3 }: { rows?: number }) {
 
 export const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
-  notice: { flexDirection: 'row', gap: space.s, padding: space.m, borderRadius: radius.control, alignItems: 'flex-start' },
+  notice: { flexDirection: 'row', gap: space.s, padding: space.l, borderRadius: radius.compact, alignItems: 'flex-start' },
   sectionHead: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1043,12 +1057,12 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.s,
-    minHeight: 48,
+    minHeight: 56,
     paddingHorizontal: space.l,
     borderRadius: radius.control,
     borderWidth: 1,
   },
-  tile: { alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
+  tile: { alignItems: 'center', justifyContent: 'center', borderRadius: 14 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1061,7 +1075,6 @@ export const styles = StyleSheet.create({
     gap: space.s,
     padding: space.xl,
     borderRadius: radius.media,
-    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'flex-start',
   },
   search: {
@@ -1073,12 +1086,12 @@ export const styles = StyleSheet.create({
     paddingHorizontal: space.m,
     minHeight: 44,
   },
-  segmented: { flexDirection: 'row', padding: 2, borderRadius: radius.control, gap: 2 },
-  segment: { flex: 1, minHeight: 36, borderRadius: radius.control - 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
+  segmented: { flexDirection: 'row', padding: 4, borderRadius: radius.control, gap: 4 },
+  segment: { flex: 1, minHeight: 44, borderRadius: radius.control - 4, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
   chip: {
-    minHeight: 40,
-    paddingHorizontal: space.m,
-    borderRadius: radius.control,
+    minHeight: 44,
+    paddingHorizontal: space.l,
+    borderRadius: 22,
     borderWidth: StyleSheet.hairlineWidth,
     justifyContent: 'center',
   },
@@ -1092,11 +1105,11 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   input: {
-    minHeight: 44,
+    minHeight: 52,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.field,
-    paddingHorizontal: space.m,
-    paddingVertical: 10,
+    paddingHorizontal: space.l,
+    paddingVertical: 14,
   },
   pickerRow: { flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: 44 },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

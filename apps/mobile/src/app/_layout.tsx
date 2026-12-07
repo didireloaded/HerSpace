@@ -45,7 +45,7 @@ const sheets: Record<string, string> = {
   search: 'Search Her Space',
   spaces: 'Manage spaces',
   record: 'Voice note',
-  mood: 'How are you?',
+  period: 'Period',
   'garment-add': 'Add clothing',
   'garment-review': 'Review photo',
   availability: 'Availability',
@@ -64,7 +64,8 @@ export default function RootLayout() {
   const sheet = {
     presentation: 'modal' as const,
     headerShadowVisible: false,
-    headerStyle: { backgroundColor: p.canvas },
+    // Transparent so the wash runs unbroken behind the title; Screen and FormSheet inset below it.
+    headerTransparent: true,
     headerTintColor: p.accent,
     headerTitleStyle: { color: p.ink },
     contentStyle: { backgroundColor: p.canvas },
@@ -95,6 +96,8 @@ export default function RootLayout() {
                   <Stack.Screen name="onboarding" options={{ ...page, gestureEnabled: false }} />
                   <Stack.Screen name="settings" options={page} />
                   <Stack.Screen name="outfit" options={{ presentation: 'fullScreenModal' }} />
+                  <Stack.Screen name="task" options={{ presentation: 'fullScreenModal', headerShown: false }} />
+                  <Stack.Screen name="mood" options={{ presentation: 'fullScreenModal', headerShown: false }} />
                   {Object.entries(sheets).map(([name, title]) => (
                     <Stack.Screen key={name} name={name} options={{ title }} />
                   ))}

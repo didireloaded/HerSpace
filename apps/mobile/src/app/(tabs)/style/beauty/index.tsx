@@ -5,7 +5,8 @@ import { routineTimeLabels, todayKey, type Routine } from '@/model'
 import { SpaceOff } from '@/space-off'
 import { errorText, useStore } from '@/store'
 import { radius, space, type, usePalette } from '@/theme'
-import { Action, Checkbox, Empty, IconButton, Screen, Small, TextAction } from '@/ui'
+import { LinkRow } from '@/kit'
+import { Action, Checkbox, Empty, IconButton, Screen, Small } from '@/ui'
 
 // B02 Beauty routines. Each checked step is saved in today’s log for that routine.
 export function BeautyBody() {
@@ -63,8 +64,14 @@ export function BeautyBody() {
       ) : (
         <Empty icon="sparkle" title="No routines yet" text="Write down the steps you follow, in your own order, and check them off each day." />
       )}
-      <TextAction onPress={() => router.push('/style/beauty/progress')}>Progress gallery</TextAction>
-      <TextAction onPress={() => router.push('/style/beauty/appointments')}>Beauty appointments</TextAction>
+      <View style={{ gap: space.m }}>
+        <LinkRow icon="camera" title="Progress gallery" onPress={() => router.push('/style/beauty/progress')} />
+        <LinkRow icon="calendar" title="Beauty appointments" onPress={() => router.push('/style/beauty/appointments')} />
+        <LinkRow icon="clock" title="Product dates" onPress={() => router.push('/style/beauty/expiry')} />
+        <LinkRow icon="droplet" title="Empties" onPress={() => router.push('/style/beauty/empties')} />
+        <LinkRow icon="scissors" title="Treatments" onPress={() => router.push('/style/beauty/treatments')} />
+        <LinkRow icon="star" title="Fragrance wish list" onPress={() => router.push('/style/beauty/fragrance-wishlist')} />
+      </View>
       <Small>Her Space doesn’t give skincare or medical advice. For reactions or concerns, talk to a pharmacist or doctor.</Small>
     </>
   )

@@ -2,25 +2,23 @@ import { router } from 'expo-router'
 import { Pressable, Text, View } from 'react-native'
 import { useToggleTask } from '@/hooks'
 import { Icon } from '@/icons'
+import { Bar, Card, CircleButton, LinkText, ProgressRing, SectionTitle, TabScreen, TaskRow, splitTime } from '@/kit'
 import {
   addDays,
   dateLabel,
-  planner,
-  plansOn,
   relativeDay,
   routineTimeLabels,
+  taskCategoryLabels,
   taskDoneOn,
   taskDueOn,
   timeKey,
   todayKey,
+  type Plan,
   type Task,
-  type WidgetId,
 } from '@/model'
 import { buildNotices } from '@/notices'
-import { Agenda, TaskList, TodayLook } from '@/parts'
 import { useStore } from '@/store'
-import { radius, space, type, usePalette } from '@/theme'
-import { Action, ListGroup, PrivacyNote, ProgressBar, Row, Screen, SectionHead, Small, TextAction } from '@/ui'
+import { space, type, usePalette } from '@/theme'
 
 const prompts = [
   'What gave you energy today?',
@@ -38,246 +36,229 @@ export function promptFor(day: string) {
   return prompts[index % prompts.length] ?? prompts[0]!
 }
 
+// T01: one glance answers what needs attention today. Next commitment, real progress, a short list.
 export default function Today() {
   const p = usePalette()
   const store = useStore()
-  const { plans, tasks, outfits, outfitPlans, garments, profile, routines, routineLogs, projects } = store
+  const { plans, tasks, outfits, outfitPlans, profile, routines, routineLogs } = store
   const today = todayKey()
   const toggle = useToggleTask(today)
-  const visiblePlans = profile.spaces.routines ? plans : plans.filter((plan) => plan.kind !== 'routine')
   const unread = buildNotices(store, profile, today).filter((n) => !profile.readNotices.includes(n.key)).length
+  const visible = (id: string) => profile.widgets.some((w) => w.id === id && w.visible)
 
-  const dueTasks = tasks
-    .filter((t) => taskDueOn(t, today) || (t.repeat === 'none' && !t.done && !!t.due && t.due < today))
-    .sort(byPriority)
+  // Progress counts tasks due today only. Appointments and overdue items never inflate it.
+  const dueToday = tasks.filter((t) => !t.archived && taskDueOn(t, today))
+  const doneToday = dueToday.filter((t) => taskDoneOn(t, today)).length
+  const overdue = tasks.filter((t) => !t.archived && t.repeat === 'none' && !t.done && !!t.due && t.due < today)
+  const list = [...overdue, ...dueToday.filter((t) => !taskDoneOn(t, today))].sort(byTime).slice(0, 4)
+
   const now = timeKey(new Date())
   const weekOut = addDays(today, 7)
-  const nextPlan = visiblePlans
+  const visiblePlans = profile.spaces.routines ? plans : plans.filter((x) => x.kind !== 'routine')
+  const next = visiblePlans
     .filter((x) => x.kind !== 'routine' && ((x.date === today && x.time >= now) || (x.date > today && x.date <= weekOut)))
     .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0]
-  const nextTask = nextPlan ? undefined : dueTasks.find((x) => !taskDoneOn(x, today))
-  const todaysLooks = outfitPlans.filter((o) => o.date === today)
-  const look = outfits.find((o) => o.id === todaysLooks[0]?.outfitId)
-  const activeGoals = projects.filter((g) => g.kind === 'goal' && !g.archived).slice(0, 3)
-  const comingUp = projects
-    .filter((x) => x.kind !== 'goal' && !x.archived && !!x.date && x.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 3)
 
-  const sections: Record<WidgetId, () => React.ReactNode> = {
-    agenda: () => (
-      <View>
-        <SectionHead title="Your agenda">
-          <TextAction onPress={() => router.navigate('/planner')}>Plan</TextAction>
-        </SectionHead>
-        <Agenda
-          compact
-          plans={plansOn(visiblePlans, today)}
-          onPlan={(plan) => router.push({ pathname: '/plan', params: { id: plan.id } })}
-          emptyText="Nothing planned today"
-        />
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+  const initial = profile.name.trim().charAt(0).toUpperCase()
+
+  const routine = profile.spaces.routines && visible('routines') ? nextRoutine(routines, routineLogs, today) : undefined
+  const lookPlan = profile.spaces.wardrobe && visible('look') ? outfitPlans.find((o) => o.date === today) : undefined
+  const look = outfits.find((o) => o.id === lookPlan?.outfitId)
+
+  const header = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Profile and settings"
+        onPress={() => router.push('/settings')}
+        style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: p.sage, alignItems: 'center', justifyContent: 'center' }}
+      >
+        {initial ? (
+          <Text style={{ fontSize: 20, fontWeight: '500', color: p.accent }}>{initial}</Text>
+        ) : (
+          <Icon name="user" size={22} color={p.accent} />
+        )}
+      </Pressable>
+      <View style={{ flex: 1 }}>
+        <Text numberOfLines={1} style={[type.greeting, { color: p.ink }]}>
+          {profile.name ? `${greeting}, ${profile.name}` : greeting}
+        </Text>
+        <Text numberOfLines={1} style={[type.small, { color: p.muted, fontSize: 13 }]}>
+          {dateLabel(today)}
+        </Text>
       </View>
-    ),
-    tasks: () => {
-      const done = dueTasks.filter((t) => (t.repeat === 'none' ? t.done : t.doneDates.includes(today))).length
-      return (
-        <View>
-          <SectionHead title="Tasks">
-            <TextAction onPress={() => router.push('/planner/tasks', { withAnchor: true })}>All tasks</TextAction>
-          </SectionHead>
-          {dueTasks.length > 0 && <Small style={{ marginBottom: space.s }}>{done} of {dueTasks.length} done today</Small>}
-          <TaskList
-            compact
-            tasks={dueTasks.slice(0, 5)}
-            day={today}
-            onToggle={toggle}
-            onEdit={(task) => router.push({ pathname: '/task', params: { id: task.id } })}
-            emptyTitle="Nothing due today"
+      <CircleButton icon="plus" label="Create" filled onPress={() => router.push('/add')} />
+      <View>
+        <CircleButton icon="bell" label={unread ? `Notifications, ${unread} new` : 'Notifications'} onPress={() => router.push('/today/inbox')} />
+        {unread ? (
+          <View
+            pointerEvents="none"
+            style={{ position: 'absolute', top: 10, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: p.brand, borderWidth: 1.5, borderColor: p.surface }}
           />
-          {dueTasks.length > 5 ? <Small style={{ marginTop: space.s }}>{`and ${dueTasks.length - 5} more in All tasks`}</Small> : null}
-        </View>
-      )
-    },
-    look: () =>
-      profile.spaces.wardrobe ? (
-        <TodayLook
-          look={look}
-          garments={garments}
-          more={Math.max(0, todaysLooks.length - 1)}
-          onOpen={() =>
+        ) : null}
+      </View>
+    </View>
+  )
+
+  return (
+    <TabScreen header={header}>
+      <Text accessibilityRole="header" style={[type.title, { color: p.ink, marginTop: -space.s }]}>
+        {'Your day,\nat a glance.'}
+      </Text>
+
+      <View style={{ gap: space.m }}>
+        {next ? (
+          <Card
+            label={`Up next: ${next.title}, ${when(next, today)}`}
+            onPress={() => router.push({ pathname: '/plan', params: { id: next.id } })}
+            style={{ flexDirection: 'row', alignItems: 'center', minHeight: 116, gap: space.m }}
+          >
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={[type.label, { color: p.accent, fontSize: 13 }]}>Up next</Text>
+              <Text numberOfLines={2} style={[type.section, { color: p.ink, fontWeight: '500' }]}>
+                {next.title}
+              </Text>
+              <Text style={[type.small, { color: p.muted }]}>{when(next, today)}</Text>
+            </View>
+            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: p.sage, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="right" size={20} color={p.accent} />
+            </View>
+          </Card>
+        ) : (
+          <Card
+            label="Nothing scheduled. Add an appointment"
+            onPress={() => router.push({ pathname: '/plan', params: { day: today } })}
+            style={{ flexDirection: 'row', alignItems: 'center', minHeight: 88, gap: space.m }}
+          >
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={[type.label, { color: p.accent, fontSize: 13 }]}>Up next</Text>
+              <Text style={[type.cardTitle, { color: p.ink, fontWeight: '500' }]}>Nothing scheduled</Text>
+            </View>
+            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: p.sage, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="plus" size={20} color={p.accent} />
+            </View>
+          </Card>
+        )}
+
+        <Card
+          label={dueToday.length ? `Today's progress, ${doneToday} of ${dueToday.length} ${dueToday.length === 1 ? 'task' : 'tasks'} completed` : 'No tasks planned for today'}
+          onPress={() => router.navigate('/tasks')}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: space.xl, minHeight: 126 }}
+        >
+          <ProgressRing done={doneToday} total={dueToday.length} />
+          <View style={{ flex: 1, gap: 6 }}>
+            <Text style={[type.cardTitle, { color: p.ink, fontWeight: '500' }]}>Today’s progress</Text>
+            <Text style={[type.small, { color: p.muted }]}>
+              {dueToday.length ? `${doneToday} of ${dueToday.length} ${dueToday.length === 1 ? 'task' : 'tasks'} completed` : 'No tasks planned'}
+            </Text>
+            {dueToday.length ? <Bar value={doneToday / dueToday.length} /> : null}
+          </View>
+        </Card>
+      </View>
+
+      <View>
+        <SectionTitle title="On your list">
+          <LinkText onPress={() => router.navigate('/tasks')}>See all</LinkText>
+        </SectionTitle>
+        {list.length ? (
+          <Card style={{ padding: 0, paddingVertical: space.xs }}>
+            {list.map((t, i) => (
+              <TaskRow
+                key={t.id}
+                divider={i > 0}
+                title={t.title}
+                meta={meta(t, today)}
+                done={taskDoneOn(t, today)}
+                onToggle={() => toggle(t)}
+                onOpen={() => router.push({ pathname: '/task', params: { id: t.id } })}
+              />
+            ))}
+          </Card>
+        ) : (
+          <Card
+            label="Your list is clear. Add a task"
+            onPress={() => router.push({ pathname: '/task', params: { due: today } })}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 64 }}
+          >
+            <Icon name="check" size={20} color={p.accent} />
+            <Text style={[type.body, { flex: 1, color: p.ink }]}>{dueToday.length ? 'All done for today' : 'Your list is clear'}</Text>
+            <Icon name="plus" size={20} color={p.accent} />
+          </Card>
+        )}
+      </View>
+
+      {routine ? (
+        <Summary title="Your routine" line={routine} onPress={() => router.push('/style/beauty', { withAnchor: true })} />
+      ) : null}
+      {lookPlan ? (
+        <Summary
+          title="Today’s look"
+          line={look?.name || 'Outfit planned'}
+          onPress={() =>
             look
               ? router.push({ pathname: '/style/outfits/[id]', params: { id: look.id } }, { withAnchor: true })
               : router.push({ pathname: '/style/outfits/calendar', params: { day: today } }, { withAnchor: true })
           }
         />
-      ) : null,
-    routines: () => {
-      if (!profile.spaces.routines || !routines.length) return null
-      return (
-        <View>
-          <SectionHead title="Routines">
-            <TextAction onPress={() => router.push('/style/beauty', { withAnchor: true })}>Open</TextAction>
-          </SectionHead>
-          <ListGroup>
-            {routines.map((r) => {
-              const log = routineLogs.find((l) => l.routineId === r.id && l.date === today)
-              const done = log?.steps.filter((s) => r.steps.some((st) => st.id === s)).length ?? 0
-              return (
-                <Row
-                  key={r.id}
-                  icon="sparkle"
-                  tone="lilac"
-                  title={r.name}
-                  subtitle={`${routineTimeLabels[r.when]} · ${done} of ${r.steps.length} steps`}
-                  onPress={() => router.push('/style/beauty', { withAnchor: true })}
-                />
-              )
-            })}
-          </ListGroup>
-        </View>
-      )
-    },
-    journal: () =>
-      profile.spaces.journal ? (
-        <View>
-          <SectionHead title="Journal">
-            <PrivacyNote>Only you</PrivacyNote>
-          </SectionHead>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Write a journal note. Prompt: ${promptFor(today)}`}
-            onPress={() => router.push({ pathname: '/entry', params: { prompt: promptFor(today) } })}
-            style={({ pressed }) => ({
-              padding: space.l,
-              borderRadius: radius.media,
-              backgroundColor: pressed ? p.sage : p.fill,
-              gap: space.xs,
-            })}
-          >
-            <Text style={[type.body, { color: p.ink }]}>{promptFor(today)}</Text>
-            <Small>Tap to write</Small>
-          </Pressable>
-        </View>
-      ) : null,
-    goals: () =>
-      profile.spaces.goals && activeGoals.length ? (
-        <View>
-          <SectionHead title="Goals">
-            <TextAction onPress={() => router.push('/planner/goals', { withAnchor: true })}>All goals</TextAction>
-          </SectionHead>
-          <View style={{ gap: space.m }}>
-            {activeGoals.map((g) => {
-              const total = g.checklist.length
-              const done = g.checklist.filter((c) => c.done).length
-              return (
-                <Pressable
-                  key={g.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${g.title}, ${total ? `${done} of ${total} milestones` : 'no milestones yet'}`}
-                  onPress={() => router.push({ pathname: '/project', params: { id: g.id, kind: 'goal' } })}
-                  style={{ gap: 6, minHeight: 44 }}
-                >
-                  <Text style={[type.rowTitle, { color: p.ink }]}>{g.title}</Text>
-                  {total ? <ProgressBar value={done / total} label={`${g.title} progress`} /> : null}
-                  <Small>{total ? `${done} of ${total} milestones` : g.target || 'Add milestones when you’re ready'}</Small>
-                </Pressable>
-              )
-            })}
-          </View>
-        </View>
-      ) : null,
-    plans: () =>
-      comingUp.length ? (
-        <View>
-          <SectionHead title="Coming up" />
-          <ListGroup>
-            {comingUp.map((x) => (
-              <Row
-                key={x.id}
-                icon={planner[x.kind].icon}
-                title={x.title}
-                subtitle={[relativeDay(x.date, today), x.place].filter(Boolean).join(' · ')}
-                onPress={() => router.push({ pathname: '/project', params: { id: x.id, kind: x.kind } })}
-              />
-            ))}
-          </ListGroup>
-        </View>
-      ) : null,
-  }
-
-  return (
-    <Screen>
-      <View>
-        <Text accessibilityRole="header" style={[type.greeting, { color: p.ink }]}>
-          {profile.name ? `Hello, ${profile.name}` : 'Hello'}
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: space.xs }}>
-          <Icon name="calendar" size={16} color={p.muted} />
-          <Small>{dateLabel(today)}</Small>
-        </View>
-        {unread ? (
-          <View style={{ flexDirection: 'row', marginTop: space.xs }}>
-            <TextAction icon="right" onPress={() => router.push('/today/inbox')}>
-              {`${unread} new ${unread === 1 ? 'notification' : 'notifications'}`}
-            </TextAction>
-          </View>
-        ) : null}
-      </View>
-      <View style={{ flexDirection: 'row', gap: space.s }}>
-        <Action secondary icon="tasks" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/task', params: { due: today } })}>
-          Task
-        </Action>
-        {profile.spaces.journal ? (
-          <Action secondary icon="journal" style={{ flex: 1 }} onPress={() => router.push('/entry')}>
-            Journal
-          </Action>
-        ) : null}
-        {profile.spaces.wardrobe ? (
-          <Action secondary icon="shirt" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/outfit-plan', params: { day: today } })}>
-            Outfit
-          </Action>
-        ) : null}
-      </View>
-      {nextPlan || nextTask ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            nextPlan
-              ? `Next up: ${nextPlan.title}, ${relativeDay(nextPlan.date, today)} at ${nextPlan.time}`
-              : `Next up: ${nextTask!.title}`
-          }
-          onPress={() =>
-            nextPlan
-              ? router.push({ pathname: '/plan', params: { id: nextPlan.id } })
-              : router.push({ pathname: '/task', params: { id: nextTask!.id } })
-          }
-          style={({ pressed }) => ({
-            padding: space.l,
-            borderRadius: radius.media,
-            backgroundColor: pressed ? p.fill : p.sage,
-            gap: space.xs,
-          })}
-        >
-          <Small>Next up</Small>
-          <Text style={[type.section, { color: p.ink }]}>{nextPlan ? nextPlan.title : nextTask!.title}</Text>
-          <Text style={[type.body, { color: p.muted }]}>
-            {nextPlan
-              ? [`${relativeDay(nextPlan.date, today)} at ${nextPlan.time}`, nextPlan.location].filter(Boolean).join(' · ')
-              : nextTask!.priority === 'high'
-                ? 'Task due today · high priority'
-                : 'Task due today'}
-          </Text>
-        </Pressable>
       ) : null}
-      {profile.widgets.filter((w) => w.visible).map((w) => {
-        const node = sections[w.id]()
-        return node ? <View key={w.id}>{node}</View> : null
-      })}
-    </Screen>
+    </TabScreen>
   )
 }
 
+// A quiet lower summary: one heading, one line, the whole block opens the module.
+function Summary({ title, line, onPress }: { title: string; line: string; onPress: () => void }) {
+  const p = usePalette()
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}: ${line}`}
+      onPress={onPress}
+      style={({ pressed }) => ({ gap: 4, minHeight: 44, opacity: pressed ? 0.6 : 1 })}
+    >
+      <Text style={[type.section, { color: p.ink, fontWeight: '500' }]}>{title}</Text>
+      <Text style={[type.small, { color: p.muted }]}>{line}</Text>
+    </Pressable>
+  )
+}
+
+function when(plan: Plan, today: string) {
+  const [clock, half] = splitTime(plan.time)
+  const start = `${clock} ${half}`
+  const day = plan.date === today ? '' : `${relativeDay(plan.date, today)}, `
+  const minutes = plan.end ? toMinutes(plan.end) - toMinutes(plan.time) : 0
+  return minutes > 0 ? `${day}${start}  •  ${minutes} min` : `${day}${start}`
+}
+
+function toMinutes(time: string) {
+  const [h = 0, m = 0] = time.split(':').map(Number)
+  return h * 60 + m
+}
+
+function meta(task: Task, today: string) {
+  const parts: string[] = []
+  if (task.category) parts.push(taskCategoryLabels[task.category])
+  if (task.repeat === 'none' && task.due && task.due < today) parts.push('Overdue')
+  else if (task.time) parts.push(splitTime(task.time).join(' '))
+  else parts.push('Due today')
+  return parts.join('  •  ')
+}
+
+function nextRoutine(
+  routines: ReturnType<typeof useStore>['routines'],
+  logs: ReturnType<typeof useStore>['routineLogs'],
+  today: string,
+) {
+  const open = routines.find((r) => {
+    const log = logs.find((l) => l.routineId === r.id && l.date === today)
+    return (log?.steps.length ?? 0) < r.steps.length
+  })
+  if (!open) return routines.length ? 'All routines done today' : undefined
+  return `${open.name}, ${routineTimeLabels[open.when].toLowerCase()}`
+}
+
 const rank = { high: 0, normal: 1, low: 2 } as const
-function byPriority(a: Task, b: Task) {
-  return rank[a.priority] - rank[b.priority] || a.title.localeCompare(b.title)
+function byTime(a: Task, b: Task) {
+  return (a.time || '99').localeCompare(b.time || '99') || rank[a.priority] - rank[b.priority] || a.title.localeCompare(b.title)
 }

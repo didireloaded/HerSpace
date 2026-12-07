@@ -47,3 +47,6 @@ yarn-error.*
 !.env.example
 supabase/.temp/
 supabase/.branches/
+
+# Generated native project from expo prebuild (Pods, build output, local env)
+apps/mobile/ios/

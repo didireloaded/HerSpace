@@ -3,8 +3,8 @@ import { View } from 'react-native'
 import { todayKey } from '@/model'
 import { Agenda } from '@/parts'
 import { useStore } from '@/store'
-import { space } from '@/theme'
-import { Action, Screen, SectionHead, Small, TextAction } from '@/ui'
+import { LinkRow } from '@/kit'
+import { Action, Screen, SectionHead } from '@/ui'
 
 // B12 Beauty appointments. They are calendar events, so nothing is duplicated.
 export default function Appointments() {
@@ -29,12 +29,12 @@ export default function Appointments() {
           <Agenda plans={past} onPlan={(p) => open(p.id)} />
         </View>
       )}
-      <View style={{ gap: space.xs }}>
-        <TextAction onPress={() => router.push({ pathname: '/release', params: { title: 'Beauty and hair', icon: 'scissors' } })}>
-          Find a provider
-        </TextAction>
-        <Small>Booking through Her Space isn’t available yet.</Small>
-      </View>
+      <LinkRow
+        icon="search"
+        title="Find a provider"
+        subtitle="Booking isn’t available yet"
+        onPress={() => router.push({ pathname: '/release', params: { title: 'Beauty and hair', icon: 'scissors' } })}
+      />
     </Screen>
   )
 }

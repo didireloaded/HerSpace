@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { goBack, stripMeta, useLogWear } from '@/hooks'
-import { availabilityLabels, relativeDay, sinceText, todayKey } from '@/model'
+import { availabilityLabels, isWearable, relativeDay, sinceText, todayKey } from '@/model'
 import { outfitItems } from '@/outfits'
 import { OutfitPreview } from '@/parts'
 import { errorText, useStore } from '@/store'
@@ -24,7 +24,7 @@ export default function OutfitDetail() {
       </Screen>
     )
   const items = outfitItems(outfit, garments)
-  const away = items.filter((g) => g.status !== 'available')
+  const away = items.filter((g) => !isWearable(g.status))
   const plans = outfitPlans.filter((p) => p.outfitId === outfit.id && p.date >= todayKey()).sort((a, b) => a.date.localeCompare(b.date))
   const worn = wears.filter((w) => w.outfitId === outfit.id).sort((a, b) => b.date.localeCompare(a.date))
 

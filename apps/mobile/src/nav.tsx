@@ -1,71 +1,47 @@
 import { router, Stack } from 'expo-router'
-import { Platform, Pressable, StyleSheet, View } from 'react-native'
-import { Icon, type IconName } from './icons'
+import { View } from 'react-native'
+import { CircleButton, Title } from './kit'
 import { usePalette } from './theme'
 
-function HeaderButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
-  const p = usePalette()
+// Standard header for a tab's main screen: large title on the left, round search and add on the right.
+export function RootHeader({ title, onAdd }: { title: string; onAdd?: () => void }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      hitSlop={4}
-      style={({ pressed }) => [styles.button, pressed && { opacity: 0.5 }]}
-    >
-      <Icon name={icon} color={p.accent} />
-    </Pressable>
-  )
-}
-
-// Quick add and search on every tab; notifications only on Today. Settings live in the More tab.
-export function HeaderActions({ bell }: { bell?: boolean }) {
-  return (
-    <View style={styles.actions}>
-      <HeaderButton icon="plus" label="Quick add" onPress={() => router.push('/add')} />
-      <HeaderButton icon="search" label="Search" onPress={() => router.push('/search')} />
-      {bell && <HeaderButton icon="bell" label="Notifications" onPress={() => router.push('/today/inbox')} />}
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+      <View style={{ flex: 1 }}>
+        <Title>{title}</Title>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <CircleButton icon="search" label="Search" onPress={() => router.push('/search')} />
+        <CircleButton icon="plus" label={`Add to ${title}`} filled onPress={onAdd ?? (() => router.push('/add'))} />
+      </View>
     </View>
   )
 }
 
-// Each tab owns a native stack with an iOS large title, matching the prototype's page titles.
-export function TabStack({
-  title,
-  bell,
-  titles = {},
-}: {
-  title: string
-  bell?: boolean
-  titles?: Record<string, string>
-}) {
+// Each tab owns a native stack. The main screen draws its own header over the canvas;
+// pushed screens keep the native header (system Back, swipe back) but transparent, so the wash runs
+// unbroken behind it. Screen's scroll view insets itself below the bar.
+// `bare` screens draw their own header (like the tab's main screen) instead of the native one.
+export function TabStack({ titles = {}, bare = [] }: { title?: string; titles?: Record<string, string>; bare?: string[] }) {
   const p = usePalette()
   return (
     <Stack
       screenOptions={{
-        headerLargeTitleEnabled: Platform.OS === 'ios',
-        headerLargeTitleShadowVisible: false,
         headerShadowVisible: false,
-        headerStyle: { backgroundColor: p.canvas },
+        headerTransparent: true,
         headerTintColor: p.accent,
         headerTitleStyle: { color: p.ink },
-        headerLargeTitleStyle: { color: p.ink },
         contentStyle: { backgroundColor: p.canvas },
         headerBackButtonDisplayMode: 'minimal',
       }}
     >
-      <Stack.Screen
-        name="index"
-        options={{ title, headerRight: () => <HeaderActions bell={bell} /> }}
-      />
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      {bare.map((name) => (
+        <Stack.Screen key={name} name={name} options={{ headerShown: false }} />
+      ))}
       {Object.entries(titles).map(([name, screenTitle]) => (
         <Stack.Screen key={name} name={name} options={{ title: screenTitle }} />
       ))}
     </Stack>
   )
 }
-
-const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', marginRight: -8 },
-  button: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-})

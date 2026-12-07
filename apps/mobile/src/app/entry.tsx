@@ -1,9 +1,10 @@
 import { randomUUID } from 'expo-crypto'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { AudioClip } from '@/audio'
 import { goBack } from '@/hooks'
+import { LinkRow } from '@/kit'
 import { deniedText, discardPhoto, keepFile, pickImage } from '@/media'
 import { isDateKey, moodLabels, moods, todayKey, type Mood } from '@/model'
 import { useStore } from '@/store'
@@ -60,6 +61,10 @@ export default function EntrySheet() {
               photos: kept,
               audio,
               prompt,
+              // Keep wellbeing fields so editing a letter or record from the journal never drops its type or delivery date.
+              ...(entry?.type ? { type: entry.type } : {}),
+              ...(entry?.deliverOn ? { deliverOn: entry.deliverOn } : {}),
+              ...(entry?.openedAt ? { openedAt: entry.openedAt } : {}),
             },
             id,
           )
@@ -133,9 +138,7 @@ export default function EntrySheet() {
           <Input value={tags} onChangeText={setTags} placeholder="work, family" maxLength={200} autoCapitalize="none" />
         </Field>
         {!entry && !audio ? (
-          <Pressable accessibilityRole="button" onPress={() => router.replace('/record')} style={{ minHeight: 44, justifyContent: 'center' }}>
-            <Text style={{ color: p.accent, fontWeight: '600' }}>Record a voice note instead</Text>
-          </Pressable>
+          <LinkRow icon="mic" title="Record a voice note instead" onPress={() => router.replace('/record')} />
         ) : null}
       </FormSheet>
     </>

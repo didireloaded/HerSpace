@@ -106,7 +106,7 @@ function ProjectForm({ kind, project }: { kind: ProjectKind; project?: Project }
             notify(`${label} deleted`)
           })
         }
-        deleteLabel={goal ? 'Delete this goal? Archiving keeps it instead.' : undefined}
+        deleteLabel={goal ? 'Delete this goal? Archiving keeps it instead.' : `Delete this ${meta.single} and its checklist?`}
         extra={
           project && goal ? (
             <View style={{ gap: space.s }}>

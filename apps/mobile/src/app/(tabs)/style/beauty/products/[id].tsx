@@ -34,6 +34,7 @@ export default function ProductDetail() {
       ) : null}
       <View style={{ gap: space.xs }}>
         <Body>{[product.brand, product.kind].filter(Boolean).join(' · ') || product.name}</Body>
+        {product.shade || product.finish ? <Small>{[product.shade, product.finish].filter(Boolean).join(' · ')}</Small> : null}
         {product.opened ? <Small>{`Opened ${longDate(product.opened)}`}</Small> : null}
         <Small>{expiryText(product)}</Small>
         {product.notes ? <Body muted>{product.notes}</Body> : null}
