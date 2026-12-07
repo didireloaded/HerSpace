@@ -9,6 +9,8 @@ export class CaptureUnavailable extends Error {
   }
 }
 
+import { Platform } from "react-native";
+
 // The native modules are loaded lazily so a build without them (Expo Go, web)
 // raises CaptureUnavailable instead of crashing when this file is imported.
 async function loadTextExtractor(): Promise<typeof import("expo-text-extractor")> {
@@ -49,6 +51,10 @@ export async function recognizeReceiptText(imageUri: string): Promise<string[]> 
 }
 
 export async function transcribeVoiceNote(audioUri: string, locale: string): Promise<string> {
+  // Only the iOS recorder writes the 16 kHz mono WAV this path expects. Android records AAC.
+  if (Platform.OS !== "ios") {
+    throw new CaptureUnavailable("Voice transcription is only available on iPhone for now.");
+  }
   const { ExpoSpeechRecognitionModule } = await loadSpeech();
   let supported = false;
   try {
