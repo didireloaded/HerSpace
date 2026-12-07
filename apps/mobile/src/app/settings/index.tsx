@@ -1,19 +1,24 @@
 import { router } from 'expo-router'
+import { useAccount } from '@/account'
 import { useStore } from '@/store'
 import { Body, ListGroup, PrivacyNote, Row, Screen, SectionHead } from '@/ui'
 
 // Z01 Profile and settings. No private counts or previews here.
 export default function Settings() {
   const { profile } = useStore()
+  const { account } = useAccount()
+  const signedIn = account.state === 'signedIn' || account.state === 'unreachable'
   return (
     <Screen>
-      <Body muted>{`${profile.name ? `${profile.name}’s space` : 'Your space'} lives on this phone. There’s no account yet.`}</Body>
+      <Body muted>{`${profile.name.trim() ? `${profile.name.trim()}’s space` : 'Your space'} lives on this phone.`}</Body>
       <SectionHead title="You" />
       <ListGroup boxed>
         <Row icon="user" title="Your profile" subtitle="Name, time zone and season" onPress={() => router.push('/settings/profile')} />
+        <Row icon="fingerprint" title="Account" subtitle={signedIn ? 'Signed in' : 'Optional. Sign in with your email'} onPress={() => router.push('/settings/account')} />
         <Row icon="settings" title="Manage spaces" subtitle="What appears in Her Space" onPress={() => router.push('/spaces')} />
         <Row icon="sliders" title="Customise Today" subtitle="Order and hide sections" onPress={() => router.push('/today/customise', { withAnchor: true })} />
         <Row icon="bell" title="Notifications" subtitle="Reminders and quiet hours" onPress={() => router.push('/settings/notifications')} />
+        <Row icon="flag" title="Personalisation" subtitle="Suggestions worked out on this phone" onPress={() => router.push('/settings/personalisation')} />
       </ListGroup>
       <SectionHead title="Privacy and security" />
       <ListGroup boxed>
