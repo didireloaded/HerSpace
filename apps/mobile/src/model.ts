@@ -478,7 +478,7 @@ export const isInterest = oneOf(interests)
 export const appearances = ['system', 'light', 'dark'] as const
 export type Appearance = (typeof appearances)[number]
 export const isAppearance = oneOf(appearances)
-export const consentKeys = ['analytics', 'crashReports', 'photoProcessing'] as const
+export const consentKeys = ['suggestions', 'analytics', 'crashReports', 'photoProcessing'] as const
 export type ConsentKey = (typeof consentKeys)[number]
 export const isConsentKey = oneOf(consentKeys)
 export type ConsentEvent = { key: ConsentKey; granted: boolean; version: number; at: string }
@@ -555,6 +555,11 @@ export const defaultProfile: Profile = {
 }
 
 export const consentInfo: Record<ConsentKey, { title: string; detail: string; version: number }> = {
+  suggestions: {
+    title: 'Suggestions on this phone',
+    detail: 'One suggestion on Today, worked out on this phone from your tasks, plans, outfits and goals. Journal, mood and cycle records are never used. Nothing is sent anywhere.',
+    version: 1,
+  },
   analytics: {
     title: 'Usage analytics',
     detail: 'Anonymous counts of which screens are used. No analytics service is connected yet, so nothing is sent.',

@@ -5,6 +5,7 @@ import { Suspense } from 'react'
 import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { AccountProvider } from '@/account'
 import { DATABASE_NAME, openDatabase } from '@/db'
 import { LockGate } from '@/lock'
 import { StoreProvider } from '@/store'
@@ -87,23 +88,25 @@ export default function RootLayout() {
         <Suspense fallback={<Loading />}>
           <SQLiteProvider databaseName={DATABASE_NAME} onInit={openDatabase} useSuspense>
             <StoreProvider>
-              <StatusBar style="dark" />
-              <LockGate>
-                <Stack screenOptions={sheet}>
-                  <Stack.Screen name="index" options={page} />
-                  <Stack.Screen name="(tabs)" options={page} />
-                  <Stack.Screen name="welcome" options={page} />
-                  <Stack.Screen name="onboarding" options={{ ...page, gestureEnabled: false }} />
-                  <Stack.Screen name="settings" options={page} />
-                  <Stack.Screen name="outfit" options={{ presentation: 'fullScreenModal' }} />
-                  <Stack.Screen name="task" options={{ presentation: 'fullScreenModal', headerShown: false }} />
-                  <Stack.Screen name="mood" options={{ presentation: 'fullScreenModal', headerShown: false }} />
-                  {Object.entries(sheets).map(([name, title]) => (
-                    <Stack.Screen key={name} name={name} options={{ title }} />
-                  ))}
-                </Stack>
-              </LockGate>
-              <Toast />
+              <AccountProvider>
+                <StatusBar style="dark" />
+                <LockGate>
+                  <Stack screenOptions={sheet}>
+                    <Stack.Screen name="index" options={page} />
+                    <Stack.Screen name="(tabs)" options={page} />
+                    <Stack.Screen name="welcome" options={page} />
+                    <Stack.Screen name="onboarding" options={{ ...page, gestureEnabled: false }} />
+                    <Stack.Screen name="settings" options={page} />
+                    <Stack.Screen name="outfit" options={{ presentation: 'fullScreenModal' }} />
+                    <Stack.Screen name="task" options={{ presentation: 'fullScreenModal', headerShown: false }} />
+                    <Stack.Screen name="mood" options={{ presentation: 'fullScreenModal', headerShown: false }} />
+                    {Object.entries(sheets).map(([name, title]) => (
+                      <Stack.Screen key={name} name={name} options={{ title }} />
+                    ))}
+                  </Stack>
+                </LockGate>
+                <Toast />
+              </AccountProvider>
             </StoreProvider>
           </SQLiteProvider>
         </Suspense>
