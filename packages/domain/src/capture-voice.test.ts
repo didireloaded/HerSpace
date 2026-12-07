@@ -55,6 +55,13 @@ test('an explicit date that does not exist is null and flagged, not today', () =
   assert.equal(seg.date, null)
   assert.ok(seg.flags.includes('date'))
 })
+test('a spoken relative date we cannot read is flagged, not dated to today', () => {
+  for (const note of ['I bought a dress last Friday for 450', 'paid 200 on Monday', 'spent 80 on 2026-12-05']) {
+    const seg = purchase(parseVoiceNote(note, '2026-12-06', 'NAD')[0])
+    assert.equal(seg.date, null, note)
+    assert.ok(seg.flags.includes('date'), note)
+  }
+})
 test('a note splits into several segments', () => {
   const segs = parseVoiceNote('I spent 250 on a shirt, then I need to call mum. It was a good day', '2026-12-06', 'NAD')
   assert.deepEqual(segs.map((s) => s.kind), ['purchase', 'task', 'diary'])

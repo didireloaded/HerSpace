@@ -21,6 +21,9 @@ const AMOUNT_TEXT = /(?:N\$|[€£$]|\b(?:NAD|ZAR|USD|EUR|GBP)\b|\bR(?=\s?\d))?\
 // Text that tries to name a date: a slash date, or a day number followed by a month name.
 const EXPLICIT_DATE = /(?<![\d/])\d{1,2}\/\d{1,2}\/\d{2,4}|(?<!\d)\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i
 const DATE_WORDS = /\b(?:yesterday|today)\b/gi
+// Dates the parser cannot resolve yet ("last Friday", "on Monday", "3 days ago", ISO or dotted dates).
+// If one is spoken, the purchase is flagged instead of being dated to today.
+const UNREAD_DATE = /\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:last|next|this)\s+(?:week|month|year|\w+day)\b|\b\d+\s+days?\s+ago\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/i
 
 function itemFrom(afterVerb: string): string {
   return afterVerb
@@ -51,7 +54,7 @@ export function parseVoiceNote(transcript: string, today: DayKey, fallbackCurren
       if (!item) flags.push('item')
       let date = parseCaptureDate(text, today)
       if (!date) {
-        if (EXPLICIT_DATE.test(text)) flags.push('date')
+        if (EXPLICIT_DATE.test(text) || UNREAD_DATE.test(text)) flags.push('date')
         else date = today
       }
       out.push({ kind: 'purchase', item, amount, date, flags })

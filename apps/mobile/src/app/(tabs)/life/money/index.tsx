@@ -168,7 +168,10 @@ export default function MoneyHub() {
         </ListGroup>
       </View>
 
-      <Action icon="plus" onPress={() => router.push({ pathname: '/life/money/purchase', params: { scope } } as unknown as Href)}>
+      <Action icon="camera" onPress={() => router.push('/receipt' as Href)}>
+        Scan receipt
+      </Action>
+      <Action icon="plus" secondary onPress={() => router.push({ pathname: '/life/money/purchase', params: { scope } } as unknown as Href)}>
         Add purchase
       </Action>
     </Screen>
