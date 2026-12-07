@@ -15,7 +15,7 @@ import { useEffect, useState } from 'react'
 import { AppState, Text, View } from 'react-native'
 import { formatDuration } from '@/audio'
 import { CaptureUnavailable, requestSpeechPermission, transcribeVoiceNote } from '@/capture-native'
-import { deniedText, keepFile } from '@/media'
+import { deniedText, discardPhoto, keepFile } from '@/media'
 import { todayKey } from '@/model'
 import { useStore } from '@/store'
 import { space, type, usePalette } from '@/theme'
@@ -220,11 +220,17 @@ export default function Record() {
               saveAudioEntry(audioUri, diary)
               if (saved > 0) notify(saved === 1 ? '1 draft saved' : `${saved} drafts saved`)
             } else {
+              // No diary entry, so the audio is not kept.
+              discardPhoto(audioUri)
               router.back()
               notify(saved === 1 ? '1 draft saved' : `${saved} drafts saved`)
             }
           }}
-          onCancel={() => router.back()}
+          onCancel={() => {
+            // Cancel keeps nothing: the cached recording goes too.
+            discardPhoto(audioUri)
+            router.back()
+          }}
         />
       </Screen>
     )
