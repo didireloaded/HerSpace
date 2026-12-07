@@ -281,6 +281,9 @@ export const purchaseScopes = ['personal', 'business'] as const
 export type PurchaseScope = (typeof purchaseScopes)[number]
 export const isPurchaseScope = oneOf(purchaseScopes)
 export const purchaseScopeLabels: Record<PurchaseScope, string> = { personal: 'Personal', business: 'Business' }
+export const purchaseSources = ['manual', 'receipt', 'voice'] as const
+export type PurchaseSource = (typeof purchaseSources)[number]
+export const isPurchaseSource = oneOf(purchaseSources)
 export type Purchase = Base & {
   item: string
   merchant: string
@@ -288,6 +291,8 @@ export type Purchase = Base & {
   amountMinor: number
   currency: CurrencyCode
   scope: PurchaseScope
+  // Where the purchase came from: typed by hand, read from a receipt photo, or dictated.
+  source: PurchaseSource
   returnBy: string
   warrantyUntil: string
   notes: string

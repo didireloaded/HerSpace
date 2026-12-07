@@ -58,6 +58,7 @@ export default function PurchaseSheet() {
               amountMinor: parsed.amountMinor,
               currency,
               scope,
+              source: 'manual',
               returnBy,
               warrantyUntil,
               notes: notes.trim(),
