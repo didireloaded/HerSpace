@@ -45,6 +45,7 @@ const sheets: Record<string, string> = {
   search: 'Search Her Space',
   spaces: 'Manage spaces',
   record: 'Voice note',
+  receipt: 'Scan receipt',
   period: 'Period',
   'garment-add': 'Add clothing',
   'garment-review': 'Review photo',
