@@ -42,6 +42,8 @@ export function formatMoney(value: Money, locale = 'en-NA'): string {
   const digits = minorDigits[value.currency]
   return new Intl.NumberFormat(locale, {
     style: 'currency',
+    // Show the code (NAD 250.00) so currencies that share a "$" sign are never confused.
+    currencyDisplay: 'code',
     currency: value.currency,
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,

@@ -1,11 +1,11 @@
-import { addDays, seasonOf, type Garment, type Occasion, type Outfit, type Wear } from './model'
+import { addDays, isWearable, seasonOf, type Garment, type Occasion, type Outfit, type Wear } from './model'
 
 export function outfitItems(outfit: Outfit, garments: Garment[]) {
   return outfit.items.flatMap((id) => garments.find((g) => g.id === id) ?? [])
 }
 
 export function unavailable(outfit: Outfit, garments: Garment[]) {
-  return outfitItems(outfit, garments).filter((g) => g.status !== 'available')
+  return outfitItems(outfit, garments).filter((g) => !isWearable(g.status))
 }
 
 export type Suggestion = { outfit: Outfit; score: number; reasons: string[]; blocked: string[] }
@@ -23,7 +23,7 @@ export function suggest(
     .filter((o) => !o.archived && o.items.length)
     .map((outfit) => {
       const items = outfitItems(outfit, garments)
-      const blocked = items.filter((g) => g.status !== 'available').map((g) => g.name)
+      const blocked = items.filter((g) => !isWearable(g.status)).map((g) => g.name)
       const reasons: string[] = []
       let score = 0
       if (opts.occasion) {

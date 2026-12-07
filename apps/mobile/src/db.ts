@@ -11,17 +11,34 @@ import {
   isConsentKey,
   isCurrency,
   isInterest,
+  isDateKey,
+  isEntryType,
+  isFlow,
   isMood,
+  isSymptom,
   isOccasion,
   isPriority,
   isProductStatus,
   isProgressArea,
   isProjectKind,
   isRepeat,
+  isTaskCategory,
+  isTime,
   isRoutineTime,
   isSeason,
   isWidgetId,
   isWishPriority,
+  isPurchaseScope,
+  isRenewalLead,
+  isAssetCategory,
+  isBillingCycle,
+  isSubscriptionStatus,
+  type Asset,
+  type Licence,
+  type LifeWish,
+  type Subscription,
+  type Purchase,
+  type ShoppingBudget,
   type ConsentEvent,
   type Entry,
   type ExportRecord,
@@ -30,6 +47,7 @@ import {
   type HairStyle,
   type Layer,
   type MoodLog,
+  type Period,
   type Outfit,
   type OutfitPlan,
   type Plan,
@@ -43,6 +61,20 @@ import {
   type Wear,
   type Widget,
   type Wish,
+  type Emptied,
+  type FragranceWish,
+  type Treatment,
+  isMeal,
+  isStockLocation,
+  type GroceryItem,
+  type MealSlot,
+  type Recipe,
+  type RecipeIngredient,
+  type StockItem,
+  isLevel,
+  type Doc,
+  type Item,
+  type Person,
 } from './model'
 
 // One local table mirrors the prototype's SpaceRecords collection. Each row keeps the
@@ -80,6 +112,7 @@ export type Library = {
   tasks: Task[]
   entries: Entry[]
   moods: MoodLog[]
+  periods: Period[]
   garments: Garment[]
   outfits: Outfit[]
   outfitPlans: OutfitPlan[]
@@ -92,6 +125,22 @@ export type Library = {
   progress: Progress[]
   hairLogs: HairLog[]
   hairStyles: HairStyle[]
+  emptied: Emptied[]
+  treatments: Treatment[]
+  fragranceWishes: FragranceWish[]
+  purchases: Purchase[]
+  shoppingBudgets: ShoppingBudget[]
+  licences: Licence[]
+  lifeWishes: LifeWish[]
+  assets: Asset[]
+  subscriptions: Subscription[]
+  recipes: Recipe[]
+  mealSlots: MealSlot[]
+  groceryItems: GroceryItem[]
+  stockItems: StockItem[]
+  items: Item[]
+  people: Person[]
+  docs: Doc[]
 }
 
 export const listKey = {
@@ -99,6 +148,7 @@ export const listKey = {
   task: 'tasks',
   entry: 'entries',
   mood: 'moods',
+  period: 'periods',
   garment: 'garments',
   outfit: 'outfits',
   outfitPlan: 'outfitPlans',
@@ -111,6 +161,22 @@ export const listKey = {
   progress: 'progress',
   hairLog: 'hairLogs',
   hairStyle: 'hairStyles',
+  emptied: 'emptied',
+  treatment: 'treatments',
+  fragranceWish: 'fragranceWishes',
+  purchase: 'purchases',
+  shoppingBudget: 'shoppingBudgets',
+  licence: 'licences',
+  lifeWish: 'lifeWishes',
+  asset: 'assets',
+  subscription: 'subscriptions',
+  recipe: 'recipes',
+  mealSlot: 'mealSlots',
+  groceryItem: 'groceryItems',
+  stockItem: 'stockItems',
+  item: 'items',
+  person: 'people',
+  doc: 'docs',
 } as const satisfies Record<string, keyof Library>
 
 export type RecordKind = keyof typeof listKey
@@ -123,6 +189,7 @@ export function emptyLibrary(): Library {
     tasks: [],
     entries: [],
     moods: [],
+    periods: [],
     garments: [],
     outfits: [],
     outfitPlans: [],
@@ -135,6 +202,22 @@ export function emptyLibrary(): Library {
     progress: [],
     hairLogs: [],
     hairStyles: [],
+    emptied: [],
+    treatments: [],
+    fragranceWishes: [],
+    purchases: [],
+    shoppingBudgets: [],
+    licences: [],
+    lifeWishes: [],
+    assets: [],
+    subscriptions: [],
+    recipes: [],
+    mealSlots: [],
+    groceryItems: [],
+    stockItems: [],
+    items: [],
+    people: [],
+    docs: [],
   }
 }
 
@@ -156,6 +239,9 @@ const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
 const strings = (v: unknown) => list(v).filter((i): i is string => typeof i === 'string')
 const only = <T>(v: unknown, guard: (x: unknown) => x is T) => list(v).filter(guard)
 const obj = (v: unknown): Raw => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Raw) : {})
+// Keeps only text values, so a feature's extra fields can never carry anything but strings.
+const textMap = (v: unknown): Record<string, string> =>
+  Object.fromEntries(Object.entries(obj(v)).filter((e): e is [string, string] => typeof e[1] === 'string'))
 
 function parse(row: Row): Raw | null {
   try {
@@ -184,6 +270,8 @@ const parsers: { [K in RecordKind]: (d: Raw) => DataOf<K> | null } = {
     done: bool(d.done),
     doneDates: strings(d.doneDates),
     due: str(d.due),
+    time: isTime(str(d.time)) ? str(d.time) : '',
+    category: isTaskCategory(d.category) ? d.category : '',
     repeat: isRepeat(d.repeat) ? d.repeat : 'none',
     priority: isPriority(d.priority) ? d.priority : 'normal',
     notes: str(d.notes),
@@ -199,8 +287,30 @@ const parsers: { [K in RecordKind]: (d: Raw) => DataOf<K> | null } = {
     photos: strings(d.photos),
     audio: str(d.audio),
     prompt: str(d.prompt),
+    type: isEntryType(d.type) ? d.type : 'note',
+    deliverOn: str(d.deliverOn),
+    openedAt: str(d.openedAt),
+    refId: str(d.refId),
+    protected: bool(d.protected),
   }),
-  mood: (d) => (isMood(d.mood) ? { date: str(d.date), mood: d.mood, note: str(d.note) } : null),
+  mood: (d) => {
+    const picked = only(d.symptoms, isSymptom)
+    const symptoms = picked.includes('none') ? (['none'] as const).slice() : picked
+    const mood = isMood(d.mood) ? d.mood : ''
+    const flow = isFlow(d.flow) ? d.flow : ''
+    return mood || flow || symptoms.length || str(d.note)
+      ? {
+          date: str(d.date),
+          mood,
+          symptoms: [...symptoms],
+          flow,
+          note: str(d.note),
+          energy: isLevel(d.energy) ? d.energy : '',
+          social: isLevel(d.social) ? d.social : '',
+        }
+      : null
+  },
+  period: (d) => (isDateKey(str(d.start)) ? { start: str(d.start), end: isDateKey(str(d.end)) ? str(d.end) : '', note: str(d.note) } : null),
   garment: (d) => ({
     name: str(d.name),
     category: isCategory(d.category) ? d.category : categories[0],
@@ -216,6 +326,9 @@ const parsers: { [K in RecordKind]: (d: Raw) => DataOf<K> | null } = {
     status: isAvailability(d.status) ? d.status : 'available',
     lentTo: str(d.lentTo),
     returnBy: str(d.returnBy),
+    care: str(d.care),
+    brand: str(d.brand),
+    size: str(d.size),
     notes: str(d.notes),
   }),
   outfit: (d) => ({
@@ -245,6 +358,8 @@ const parsers: { [K in RecordKind]: (d: Raw) => DataOf<K> | null } = {
     category: isCategory(d.category) ? d.category : '',
     notes: str(d.notes),
     bought: bool(d.bought),
+    waitUntil: isDateKey(str(d.waitUntil)) ? str(d.waitUntil) : '',
+    personId: str(d.personId),
   }),
   project: (d) =>
     isProjectKind(d.kind)
@@ -280,6 +395,8 @@ const parsers: { [K in RecordKind]: (d: Raw) => DataOf<K> | null } = {
     name: str(d.name),
     brand: str(d.brand),
     kind: str(d.kind),
+    shade: str(d.shade),
+    finish: str(d.finish),
     opened: str(d.opened),
     expires: str(d.expires),
     notes: str(d.notes),
@@ -300,6 +417,168 @@ const parsers: { [K in RecordKind]: (d: Raw) => DataOf<K> | null } = {
     photo: str(d.photo),
   }),
   hairStyle: (d) => ({ name: str(d.name), photo: str(d.photo), link: str(d.link), notes: str(d.notes) }),
+  recipe: (d) => ({
+    title: str(d.title),
+    servings: int(d.servings),
+    ingredients: list(d.ingredients).flatMap((raw): RecipeIngredient[] => {
+      const i = obj(raw)
+      return typeof i.id === 'string' && typeof i.name === 'string'
+        ? [{ id: i.id, name: i.name, quantity: typeof i.quantity === 'number' && Number.isFinite(i.quantity) ? i.quantity : null, unit: str(i.unit) }]
+        : []
+    }),
+    method: str(d.method),
+    sourceName: str(d.sourceName),
+    sourceLink: str(d.sourceLink),
+    favourite: bool(d.favourite),
+    notes: str(d.notes),
+  }),
+  mealSlot: (d) =>
+    isDateKey(str(d.date)) && isMeal(d.meal)
+      ? { date: str(d.date), meal: d.meal, recipeId: str(d.recipeId), label: str(d.label), planId: str(d.planId) }
+      : null,
+  groceryItem: (d) => ({
+    name: str(d.name),
+    quantity: typeof d.quantity === 'number' && Number.isFinite(d.quantity) ? d.quantity : null,
+    unit: str(d.unit),
+    done: bool(d.done),
+    notes: str(d.notes),
+  }),
+  stockItem: (d) => ({
+    name: str(d.name),
+    location: isStockLocation(d.location) ? d.location : 'pantry',
+    quantity: typeof d.quantity === 'number' && Number.isFinite(d.quantity) ? d.quantity : null,
+    unit: str(d.unit),
+    useBy: isDateKey(str(d.useBy)) ? str(d.useBy) : '',
+    notes: str(d.notes),
+  }),
+  emptied: (d) => (typeof d.productId === 'string' ? { productId: d.productId, date: str(d.date) } : null),
+  treatment: (d) => ({ name: str(d.name), date: str(d.date), place: str(d.place), notes: str(d.notes) }),
+  fragranceWish: (d) => ({ name: str(d.name), house: str(d.house), notes: str(d.notes), sampled: bool(d.sampled) }),
+  licence: (d) => ({
+    title: str(d.title),
+    renewOn: str(d.renewOn),
+    remindDays: isRenewalLead(d.remindDays) ? d.remindDays : null,
+    notes: str(d.notes),
+  }),
+  lifeWish: (d) => ({
+    name: str(d.name),
+    list: str(d.list),
+    link: str(d.link),
+    priority: isWishPriority(d.priority) ? d.priority : 'medium',
+    notes: str(d.notes),
+    got: bool(d.got),
+    refId: str(d.refId),
+    personId: str(d.personId),
+  }),
+  asset: (d) => {
+    const value = int(d.value)
+    return {
+      name: str(d.name),
+      category: isAssetCategory(d.category) ? d.category : '',
+      place: str(d.place),
+      serial: str(d.serial),
+      acquiredOn: str(d.acquiredOn),
+      value: value !== null && value >= 0 ? value : null,
+      currency: isCurrency(d.currency) ? d.currency : 'NAD',
+      notes: str(d.notes),
+    }
+  },
+  subscription: (d) => {
+    const amount = int(d.amount)
+    return {
+      name: str(d.name),
+      provider: str(d.provider),
+      amount: amount !== null && amount >= 0 ? amount : null,
+      currency: isCurrency(d.currency) ? d.currency : 'NAD',
+      cycle: isBillingCycle(d.cycle) ? d.cycle : 'monthly',
+      nextRenewal: str(d.nextRenewal),
+      remindDays: isRenewalLead(d.remindDays) ? d.remindDays : null,
+      status: isSubscriptionStatus(d.status) ? d.status : 'active',
+      notes: str(d.notes),
+    }
+  },
+  item: (d) => {
+    const collection = str(d.collection)
+    if (!collection) return null
+    const amountMinor = int(d.amountMinor)
+    return {
+      collection,
+      name: str(d.name),
+      status: str(d.status),
+      refId: str(d.refId),
+      personId: str(d.personId),
+      date: str(d.date),
+      until: str(d.until),
+      quantity: typeof d.quantity === 'number' && Number.isFinite(d.quantity) ? d.quantity : null,
+      unit: str(d.unit),
+      amountMinor: amountMinor !== null && amountMinor >= 0 ? amountMinor : null,
+      currency: isCurrency(d.currency) ? d.currency : 'NAD',
+      link: str(d.link),
+      photo: str(d.photo),
+      done: bool(d.done),
+      tags: strings(d.tags),
+      notes: str(d.notes),
+      fields: textMap(d.fields),
+    }
+  },
+  person: (d) => {
+    const kind = str(d.kind)
+    if (!kind) return null
+    return {
+      kind,
+      name: str(d.name),
+      relation: str(d.relation),
+      birthday: str(d.birthday),
+      tags: strings(d.tags),
+      notes: str(d.notes),
+      fields: textMap(d.fields),
+    }
+  },
+  doc: (d) => {
+    const area = str(d.area)
+    if (!area) return null
+    return {
+      area,
+      title: str(d.title),
+      type: str(d.type),
+      file: str(d.file),
+      issuedOn: str(d.issuedOn),
+      renewOn: str(d.renewOn),
+      remindDays: isRenewalLead(d.remindDays) ? d.remindDays : null,
+      refId: str(d.refId),
+      personId: str(d.personId),
+      tags: strings(d.tags),
+      notes: str(d.notes),
+      fields: textMap(d.fields),
+    }
+  },
+  // A purchase without a valid date, amount or currency is skipped rather than guessed, so totals stay exact.
+  purchase: (d) => {
+    const amountMinor = int(d.amountMinor)
+    const date = str(d.date)
+    const returnBy = str(d.returnBy)
+    const warrantyUntil = str(d.warrantyUntil)
+    if (!isDateKey(date) || amountMinor === null || amountMinor < 0 || !isCurrency(d.currency)) return null
+    return {
+      item: str(d.item),
+      merchant: str(d.merchant),
+      date,
+      amountMinor,
+      currency: d.currency,
+      scope: isPurchaseScope(d.scope) ? d.scope : 'personal',
+      returnBy: isDateKey(returnBy) ? returnBy : '',
+      warrantyUntil: isDateKey(warrantyUntil) ? warrantyUntil : '',
+      notes: str(d.notes),
+      category: str(d.category),
+      refId: str(d.refId),
+      receipt: str(d.receipt),
+    }
+  },
+  shoppingBudget: (d) => {
+    const limitMinor = int(d.limitMinor)
+    if (!isPurchaseScope(d.scope) || !isCurrency(d.currency) || limitMinor === null || limitMinor <= 0) return null
+    return { scope: d.scope, currency: d.currency, limitMinor }
+  },
 }
 
 function isKind(kind: string): kind is RecordKind {
@@ -378,6 +657,7 @@ function readProfile(value: unknown): Profile {
   // Widgets added in later builds join the end of the saved order.
   const widgets = [...savedWidgets, ...defaultWidgets.filter((w) => !savedWidgets.some((s) => s.id === w.id))]
   return {
+    extras: textMap(v.extras),
     name: str(v.name),
     timeZone: str(v.timeZone, d.timeZone),
     hemisphere: v.hemisphere === 'north' ? 'north' : 'south',
@@ -390,6 +670,7 @@ function readProfile(value: unknown): Profile {
       routines: spaces.routines !== false,
       hair: spaces.hair !== false,
       goals: spaces.goals !== false,
+      cycle: spaces.cycle === true,
     },
     interests: only(v.interests, isInterest),
     widgets,

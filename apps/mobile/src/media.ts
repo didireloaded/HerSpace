@@ -5,7 +5,7 @@ import { Platform } from 'react-native'
 
 // Photos and recordings are copied into the app's private documents folder so they
 // survive the picker's temporary cache being cleared. Nothing here is uploaded.
-export type MediaFolder = 'garments' | 'originals' | 'journal' | 'audio' | 'beauty' | 'progress' | 'hair'
+export type MediaFolder = 'garments' | 'originals' | 'journal' | 'audio' | 'beauty' | 'progress' | 'hair' | 'docs' | 'items'
 
 function folder(name: MediaFolder) {
   const dir = new Directory(Paths.document, name)
@@ -36,7 +36,7 @@ export function discardPhoto(uri: string) {
 
 export function discardAllMedia() {
   if (Platform.OS === 'web') return
-  for (const name of ['garments', 'originals', 'journal', 'audio', 'beauty', 'progress', 'hair'] as const) {
+  for (const name of ['garments', 'originals', 'journal', 'audio', 'beauty', 'progress', 'hair', 'docs', 'items'] as const) {
     try {
       const dir = new Directory(Paths.document, name)
       if (dir.exists) dir.delete()

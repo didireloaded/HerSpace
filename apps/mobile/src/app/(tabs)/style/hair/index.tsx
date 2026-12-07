@@ -4,7 +4,8 @@ import { daysBetween, longDate, relativeDay, todayKey } from '@/model'
 import { SpaceOff } from '@/space-off'
 import { useStore } from '@/store'
 import { space } from '@/theme'
-import { Action, Empty, ListGroup, Row, Screen, SectionHead, Small, TextAction } from '@/ui'
+import { LinkRow } from '@/kit'
+import { Action, Empty, ListGroup, Row, Screen, SectionHead, Small } from '@/ui'
 
 // B09 Hair journey: a timeline of what you did, in your words.
 export function HairJourneyBody() {
@@ -50,7 +51,7 @@ export function HairJourneyBody() {
       ) : (
         <Empty icon="droplet" title="Start your hair journey" text="Log wash days, styles, treatments and trims to see your own routine over time." />
       )}
-      <TextAction onPress={() => router.push('/style/beauty/appointments')}>Appointments</TextAction>
+      <LinkRow icon="calendar" title="Appointments" onPress={() => router.push('/style/beauty/appointments')} />
     </>
   )
 }

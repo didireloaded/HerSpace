@@ -12,7 +12,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState<Draft>({
     name: '',
     adult: false,
-    spaces: { wardrobe: true, routines: true, hair: true, goals: true, journal: false },
+    spaces: { wardrobe: true, routines: true, hair: true, goals: true, journal: false, cycle: false },
     interests: [],
     widgets: defaultProfile.widgets,
     consents: [],

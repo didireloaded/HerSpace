@@ -7,7 +7,7 @@ import { Field, Input, Small, SwitchField } from '@/ui'
 export default function OnboardingProfile() {
   const { draft, update } = useOnboarding()
   return (
-    <Step step={1} title="What should we call you?" intro="Your name appears on Today. You can leave it blank." next="Continue" onNext={() => router.push('/onboarding/spaces')}>
+    <Step step={1} title="What should we call you?" intro="Your name appears on Today. You can leave it blank." next="Continue" onNext={() => { update({ name: draft.name.trim() }); router.push('/onboarding/spaces') }}>
       <Field label="First name" optional>
         <Input value={draft.name} onChangeText={(name) => update({ name })} maxLength={40} autoCapitalize="words" textContentType="givenName" autoFocus />
       </Field>

@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { goBack, stripMeta, useLogWear } from '@/hooks'
-import { availabilityLabels, categoryTones, relativeDay, sinceText } from '@/model'
+import { availabilityLabels, categoryTones, isWearable, relativeDay, sinceText } from '@/model'
 import { GarmentArt } from '@/parts'
 import { errorText, useStore } from '@/store'
 import { space } from '@/theme'
@@ -61,12 +61,13 @@ export default function ItemDetail() {
             ? `Worn ${stats.count} ${stats.count === 1 ? 'time' : 'times'}, last ${sinceText(stats.last)}${perWear ? ` · ${perWear} per wear` : ''}`
             : 'No wears logged yet'}
         </Small>
+        {item.care ? <Small>{`Care: ${item.care}`}</Small> : null}
         {item.notes ? <Body muted>{item.notes}</Body> : null}
       </View>
       <FormError message={error} />
       <View style={{ gap: space.s }}>
-        <Action icon="check" pending={pending === 'wear'} disabled={item.status !== 'available'} onPress={() => void run('wear', () => logWear([item]))}>
-          {item.status === 'available' ? 'Log worn today' : `Can’t log: ${availabilityLabels[item.status].toLowerCase()}`}
+        <Action icon="check" pending={pending === 'wear'} disabled={!isWearable(item.status)} onPress={() => void run('wear', () => logWear([item]))}>
+          {isWearable(item.status) ? 'Log worn today' : `Can’t log: ${availabilityLabels[item.status].toLowerCase()}`}
         </Action>
         <Action secondary icon="layers" onPress={() => router.push({ pathname: '/outfit', params: { with: item.id } })}>
           Build outfit

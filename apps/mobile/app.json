@@ -21,7 +21,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -46,7 +47,8 @@
       "expo-image",
       "expo-audio",
       "expo-sharing",
-      "expo-secure-store"
+      "expo-secure-store",
+      "./plugins/withExcludeDocumentsFromBackup"
     ],
     "scheme": "herspace",
     "experiments": {

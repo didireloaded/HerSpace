@@ -56,12 +56,13 @@ export function useLogWear() {
 
 export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/today'))
 
-const tabRoots = ['/today', '/planner', '/journal', '/style', '/more']
+const tabRoots = ['/today', '/planner', '/life/journal', '/style', '/more']
 
 // Leaves a sheet for another screen. Another sheet swaps in place. A tab screen opens after the
 // sheet closes, so it lands in its own tab's history instead of stacking a second set of tabs.
 export function leaveSheetFor(href: Href) {
-  const path = typeof href === 'string' ? href : href.pathname
+  // Read as plain text: the generated route union is too large for the compiler to narrow.
+  const path = typeof href === 'string' ? (href as string) : (href as { pathname: string }).pathname
   if (!tabRoots.some((root) => path === root || path.startsWith(`${root}/`))) {
     router.replace(href)
     return

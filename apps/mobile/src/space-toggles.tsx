@@ -8,6 +8,7 @@ export const spaceOptions: { id: keyof Spaces; title: string; subtitle: string; 
   { id: 'hair', title: 'Hair', subtitle: 'Hair journey and inspiration', icon: 'droplet' },
   { id: 'journal', title: 'Private journal', subtitle: 'Entries, voice notes and moods', icon: 'journal' },
   { id: 'goals', title: 'Goals', subtitle: 'Personal goals and milestones', icon: 'target' },
+  { id: 'cycle', title: 'My cycle', subtitle: 'Private period and symptom log. Off unless you turn it on', icon: 'droplet' },
 ]
 
 export function SpaceToggles({

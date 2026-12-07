@@ -1,4 +1,4 @@
-import { router } from 'expo-router'
+import { router, type Href } from 'expo-router'
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { GarmentGrid, GarmentTile } from '@/parts'
@@ -49,6 +49,10 @@ export function WardrobeBody() {
               <Chip label="Wear history" selected={false} onPress={() => router.push('/style/wardrobe/insights')} />
               <Chip label="Laundry and lending" selected={false} onPress={() => router.push('/style/wardrobe/availability')} />
               <Chip label="Wishlist" selected={false} onPress={() => router.push('/style/wishlist')} />
+              <Chip label="Capsules" selected={false} onPress={() => router.push('/style/capsules' as Href)} />
+              <Chip label="My colours" selected={false} onPress={() => router.push('/style/palette' as Href)} />
+              <Chip label="Measurements" selected={false} onPress={() => router.push('/style/measurements' as Href)} />
+              <Chip label="Sizes by brand" selected={false} onPress={() => router.push('/style/sizes' as Href)} />
             </ScrollView>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Small>{`${matches.length} ${matches.length === 1 ? 'item' : 'items'}${active ? ' match your filters' : ''}`}</Small>

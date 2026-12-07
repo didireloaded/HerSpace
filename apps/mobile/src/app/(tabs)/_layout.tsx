@@ -3,14 +3,15 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 import { Icon, type IconName } from '@/icons'
 import { useStore } from '@/store'
 import { space, type, usePalette } from '@/theme'
+import { NavPill } from '@/kit'
 import { Action } from '@/ui'
 
 const tabs: { name: string; title: string; icon: IconName }[] = [
   { name: 'today', title: 'Today', icon: 'home' },
-  { name: 'planner', title: 'Plan', icon: 'calendar' },
-  { name: 'journal', title: 'Journal', icon: 'journal' },
+  { name: 'tasks', title: 'Tasks', icon: 'tasks' },
+  { name: 'life', title: 'My Life', icon: 'heart' },
   { name: 'style', title: 'Style', icon: 'shirt' },
-  { name: 'more', title: 'More', icon: 'more' },
+  { name: 'explore', title: 'Explore', icon: 'compass' },
 ]
 
 export default function TabsLayout() {
@@ -39,6 +40,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      tabBar={(props) => <NavPill {...props} />}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: p.accent,

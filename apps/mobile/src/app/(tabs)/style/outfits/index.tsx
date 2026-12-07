@@ -7,7 +7,8 @@ import { OutfitPreview } from '@/parts'
 import { SpaceOff } from '@/space-off'
 import { useStore } from '@/store'
 import { gutter, space, type, usePalette } from '@/theme'
-import { Action, Chip, Empty, Screen, Small, TextAction } from '@/ui'
+import { LinkRow } from '@/kit'
+import { Action, Chip, Empty, Screen, Small } from '@/ui'
 
 // W08 Saved outfits
 export function OutfitsBody() {
@@ -35,7 +36,7 @@ export function OutfitsBody() {
             Calendar
           </Action>
         </View>
-        <TextAction onPress={() => router.push('/style/outfits/suggest')}>What can I wear?</TextAction>
+        <LinkRow icon="sparkle" title="What can I wear?" subtitle="Ideas from your own wardrobe" onPress={() => router.push('/style/outfits/suggest')} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ gap: space.s, paddingHorizontal: gutter }}>
           <Chip label="Ready to wear" selected={readyOnly} onPress={() => setReadyOnly((v) => !v)} />
           {occasions.map((o) => (

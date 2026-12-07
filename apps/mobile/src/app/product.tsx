@@ -17,6 +17,8 @@ export default function ProductSheet() {
   const [brand, setBrand] = useState(product?.brand ?? '')
   const [kind, setKind] = useState(product?.kind ?? '')
   const [opened, setOpened] = useState(product?.opened ?? '')
+  const [shade, setShade] = useState(product?.shade ?? '')
+  const [finish, setFinish] = useState(product?.finish ?? '')
   const [expires, setExpires] = useState(product?.expires ?? '')
   const [months, setMonths] = useState('')
   const [notes, setNotes] = useState(product?.notes ?? '')
@@ -37,7 +39,7 @@ export default function ProductSheet() {
           if (photo !== stored) stored = photo ? keepFile(photo, recordId, 'beauty') : ''
           await save(
             'product',
-            { name: name.trim(), brand: brand.trim(), kind: kind.trim(), opened, expires, notes: notes.trim(), photo: stored, status: product?.status ?? 'active' },
+            { name: name.trim(), brand: brand.trim(), kind: kind.trim(), shade: shade.trim(), finish: finish.trim(), opened, expires, notes: notes.trim(), photo: stored, status: product?.status ?? 'active' },
             recordId,
           )
           if (product?.photo && product.photo !== stored) discardPhoto(product.photo)
@@ -64,6 +66,14 @@ export default function ProductSheet() {
           </Field>
           <Field label="Type" optional>
             <Input value={kind} onChangeText={setKind} maxLength={40} placeholder="Cleanser" />
+          </Field>
+        </Pair>
+        <Pair>
+          <Field label="Shade or scent" optional>
+            <Input value={shade} onChangeText={setShade} maxLength={60} placeholder="Warm beige 3" />
+          </Field>
+          <Field label="Finish" optional>
+            <Input value={finish} onChangeText={setFinish} maxLength={40} placeholder="Matte" />
           </Field>
         </Pair>
         <DateField label="Opened on" value={opened} onChange={setOpened} optional />

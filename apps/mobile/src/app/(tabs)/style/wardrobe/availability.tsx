@@ -1,7 +1,7 @@
 import { router } from 'expo-router'
 import { View } from 'react-native'
 import { stripMeta } from '@/hooks'
-import { availabilityLabels, relativeDay, type Availability } from '@/model'
+import { availabilityLabels, isWearable, relativeDay, type Availability } from '@/model'
 import { SpaceOff } from '@/space-off'
 import { errorText, useStore } from '@/store'
 import { Empty, IconButton, ListGroup, Row, Screen, SectionHead } from '@/ui'
@@ -10,12 +10,12 @@ import { Empty, IconButton, ListGroup, Row, Screen, SectionHead } from '@/ui'
 export default function AvailabilityList() {
   const { garments, profile, save, notify } = useStore()
   if (!profile.spaces.wardrobe) return <SpaceOff title="Laundry and lending" space="Wardrobe" />
-  const groups: Availability[] = ['laundry', 'lent', 'archived']
-  const away = garments.filter((g) => g.status !== 'available')
+  const groups: Availability[] = ['laundry', 'repair', 'lent', 'donate', 'archived']
+  const away = garments.filter((g) => !isWearable(g.status))
   if (!away.length)
     return (
       <Screen>
-        <Empty icon="laundry" title="Everything is available" text="Mark an item as in the laundry, lent out or archived from its page, and it shows here." />
+        <Empty icon="laundry" title="Everything is available" text="Mark an item as in the laundry, with the tailor, lent out, to donate or archived from its page, and it shows here." />
       </Screen>
     )
   return (

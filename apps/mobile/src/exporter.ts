@@ -40,7 +40,8 @@ export const countLabels: Record<string, string> = {
   plans: 'Events',
   tasks: 'Tasks and habits',
   entries: 'Journal entries',
-  moods: 'Mood check-ins',
+  moods: 'Check-ins',
+  periods: 'Recorded periods',
   garments: 'Wardrobe items',
   outfits: 'Outfits',
   outfitPlans: 'Planned looks',
@@ -53,4 +54,7 @@ export const countLabels: Record<string, string> = {
   progress: 'Progress photos',
   hairLogs: 'Hair logs',
   hairStyles: 'Saved hairstyles',
+  items: 'List items',
+  people: 'People',
+  docs: 'Documents',
 }
