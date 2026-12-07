@@ -46,6 +46,13 @@
       ],
       "expo-image",
       "expo-audio",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Her Space uses the microphone so you can record voice notes for your diary.",
+          "speechRecognitionPermission": "Her Space turns your voice notes into text on your phone."
+        }
+      ],
       "expo-sharing",
       "expo-secure-store",
       "./plugins/withExcludeDocumentsFromBackup"
